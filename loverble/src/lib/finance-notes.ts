@@ -63,6 +63,7 @@ export const KE_FOREX_HOURS_SLUG = "forex-trading-hours-kenya-eat-cma-tax-guide"
 export const KE_HELB_SLUG = "helb-loan-repayment-penalty-waiver-strategy";
 export const KE_QUICKMART_IPO_SLUG = "quickmart-ipo-valuation-and-investor-guide";
 export const KE_SACCO_MMF_SLUG = "sacco-vs-money-market-fund-kenya-yield-leverage-calculator";
+export const KE_KQ_DEBT_SWAP_SLUG = "kenya-airways-kq-debt-to-equity-swap-dilution-math";
 export const US_ANTHROPIC_IPO_SLUG = "anthropic-ipo-ant-valuation-and-scenario-math";
 export const US_BUY_STOCKS_KE_SLUG = "buy-us-stocks-from-kenya-hisa-interactive-brokers";
 export const US_NOV20_SELL_OFF_SLUG = "nov-20-2026-sell-off-duration-volatility-analysis";
@@ -570,6 +571,50 @@ export const financeNotes: FinanceNote[] = [
             "Compare Kenyan MMF and DT-SACCO after-tax yields, liquidity, and borrowing leverage with correct withholding-tax treatment.",
           inLanguage: "en-KE",
           ...orgGraphExtras(`${SITE}/finance/ke/${KE_SACCO_MMF_SLUG}`, "2026-10-23"),
+        },
+      ],
+    },
+  },
+  {
+    slug: KE_KQ_DEBT_SWAP_SLUG,
+    day: 16,
+    category: "Kenya",
+    region: "ke",
+    title: "Kenya Airways’ KSh 122 billion debt swap: the conversion price decides everything",
+    seoTitle: "Kenya Airways KSh 122B Debt Swap: What Shareholders Should Check",
+    shortTitle: "KQ debt swap — dilution & break-even",
+    cardBlurb:
+      "KSh 122B debt-to-equity is approved in principle, not final. Dilution ≠ loss — the break-even strike and checklist for holders.",
+    description:
+      "Kenya Airways has a KSh 122B debt-to-equity plan but no conversion price yet. Verified facts, dilution math, the break-even strike and a decision checklist.",
+    date: "1 Dec 2026",
+    dateISO: "2026-12-01",
+    readingMinutes: 9,
+    stats: [
+      { label: "Debt swap", value: "KSh 122B" },
+      { label: "Equity", value: "−KSh 147.9B" },
+      { label: "Share price*", value: "KSh 5.40" },
+    ],
+    headlineFigure: "Strike decides · not dilution %",
+    coverImage: noteCoverPath(KE_KQ_DEBT_SWAP_SLUG),
+    hasCalculator: false,
+    published: true,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          headline: "Kenya Airways’ KSh 122B Debt Swap: The Conversion Price Decides Everything",
+          description:
+            "Verified facts, corrected dilution math and a decision checklist for Kenya Airways (NSE: KQ) shareholders.",
+          inLanguage: "en-KE",
+          image: `${SITE}/og/kenya-airways-debt-swap.jpg`,
+          about: {
+            "@type": "Corporation",
+            name: "Kenya Airways PLC",
+            tickerSymbol: "NSE: KQ",
+          },
+          ...orgGraphExtras(`${SITE}/finance/ke/${KE_KQ_DEBT_SWAP_SLUG}`, "2026-12-01"),
         },
       ],
     },

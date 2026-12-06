@@ -10,6 +10,7 @@ import {
   financeNoteLinkTo,
   financeNotePath,
   listPublishedFinanceNotes,
+  noteThumbPath,
   type FinanceNote,
 } from "@/lib/finance-notes";
 import { cn } from "@/lib/utils";
@@ -98,6 +99,33 @@ function Finance() {
         </p>
       </header>
 
+      <aside className="mt-8 rounded-2xl border border-gold/35 bg-gradient-to-br from-gold/10 via-[#0d121c] to-[#0d121c] p-5 md:p-6">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl space-y-2">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold">We’re hiring</p>
+            <h2 className="font-display text-xl md:text-2xl font-semibold text-foreground leading-snug">
+              Quant researcher (part-time, remote)
+            </h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Backtesting, idea generation, risk models, and Python. Performance-based pay — ship clear research that
+              holds up under out-of-sample checks.
+            </p>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+              <li>Backtesting &amp; research workflow</li>
+              <li>Risk metrics &amp; model critique</li>
+              <li>Python (pandas / numpy stack)</li>
+              <li>Part-time · remote · paid on delivery</li>
+            </ul>
+          </div>
+          <a
+            href="mailto:desk@smartalgosts.com?subject=Quant%20researcher%20application&body=Name%3A%0ALocation%2Ftimezone%3A%0AHours%20available%20per%20week%3A%0A%0ARelevant%20experience%20(backtesting%2C%20risk%2C%20Python)%3A%0A%0ALinks%20(GitHub%2C%20papers%2C%20notebooks)%3A%0A%0AOne%20example%20of%20a%20strategy%20or%20risk%20model%20you%20built%3A%0A"
+            className="inline-flex shrink-0 items-center justify-center rounded-lg bg-gold px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-gold/90 transition-colors"
+          >
+            Apply via email
+          </a>
+        </div>
+      </aside>
+
       {featured ? (
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -112,6 +140,7 @@ function Finance() {
           >
             <NoteThumb
               src={featured.coverImage}
+              thumbSrc={noteThumbPath(featured.slug)}
               alt=""
               priority
               fill
@@ -280,7 +309,7 @@ function NoteCard({ note }: { note: FinanceNote }) {
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/20 hover:border-gold/45 hover:shadow-[0_0_0_1px_rgb(245_158_11_/_0.15)] transition-all"
       data-path={financeNotePath(note)}
     >
-      <NoteThumb src={note.coverImage} alt="" />
+      <NoteThumb src={note.coverImage} thumbSrc={noteThumbPath(note.slug)} alt="" />
       <div className="flex flex-1 flex-col gap-2.5 p-4 md:p-5">
         <MetaLine note={note} />
         <h3 className="font-display text-lg font-semibold text-foreground leading-snug line-clamp-2 group-hover:text-gold transition-colors">

@@ -30,6 +30,11 @@ export function noteCoverPath(slug: string): string {
   return `/notes/${slug}.jpg`;
 }
 
+/** Smaller card thumbnail (720w) for the Decision Math index grid. */
+export function noteThumbPath(slug: string): string {
+  return `/notes/thumbs/${slug}.jpg`;
+}
+
 const SITE = "https://www.smartalgosts.com";
 
 /** Public path for a note (Kenya/US notes nest under region folders). */

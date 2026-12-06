@@ -20,6 +20,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BacktestingRouteImport } from './routes/backtesting'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as CareersRouteImport } from './routes/careers'
+import { Route as CareersQuantResearcherRouteImport } from './routes/careers_.quant-researcher'
 import { Route as ConsultationRouteImport } from './routes/consultation'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CopyTradingRouteImport } from './routes/copy-trading'
@@ -111,6 +112,11 @@ const BookRoute = BookRouteImport.update({
 const CareersRoute = CareersRouteImport.update({
   id: '/careers',
   path: '/careers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareersQuantResearcherRoute = CareersQuantResearcherRouteImport.update({
+  id: '/careers_/quant-researcher',
+  path: '/careers/quant-researcher',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConsultationRoute = ConsultationRouteImport.update({
@@ -311,6 +317,7 @@ export interface FileRoutesByFullPath {
   '/backtesting': typeof BacktestingRoute
   '/book': typeof BookRoute
   '/careers': typeof CareersRoute
+  '/careers/quant-researcher': typeof CareersQuantResearcherRoute
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
   '/copy-trading': typeof CopyTradingRoute
@@ -361,6 +368,7 @@ export interface FileRoutesByTo {
   '/backtesting': typeof BacktestingRoute
   '/book': typeof BookRoute
   '/careers': typeof CareersRoute
+  '/careers/quant-researcher': typeof CareersQuantResearcherRoute
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
   '/copy-trading': typeof CopyTradingRoute
@@ -412,6 +420,7 @@ export interface FileRoutesById {
   '/backtesting': typeof BacktestingRoute
   '/book': typeof BookRoute
   '/careers': typeof CareersRoute
+  '/careers_/quant-researcher': typeof CareersQuantResearcherRoute
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
   '/copy-trading': typeof CopyTradingRoute
@@ -464,6 +473,7 @@ export interface FileRouteTypes {
     | '/backtesting'
     | '/book'
     | '/careers'
+    | '/careers/quant-researcher'
     | '/consultation'
     | '/contact'
     | '/copy-trading'
@@ -514,6 +524,7 @@ export interface FileRouteTypes {
     | '/backtesting'
     | '/book'
     | '/careers'
+    | '/careers/quant-researcher'
     | '/consultation'
     | '/contact'
     | '/copy-trading'
@@ -564,6 +575,7 @@ export interface FileRouteTypes {
     | '/backtesting'
     | '/book'
     | '/careers'
+    | '/careers_/quant-researcher'
     | '/consultation'
     | '/contact'
     | '/copy-trading'
@@ -615,6 +627,7 @@ export interface RootRouteChildren {
   BacktestingRoute: typeof BacktestingRoute
   BookRoute: typeof BookRoute
   CareersRoute: typeof CareersRoute
+  CareersQuantResearcherRoute: typeof CareersQuantResearcherRoute
   ConsultationRoute: typeof ConsultationRoute
   ContactRoute: typeof ContactRoute
   CopyTradingRoute: typeof CopyTradingRoute
@@ -730,6 +743,13 @@ declare module '@tanstack/react-router' {
       path: '/careers'
       fullPath: '/careers'
       preLoaderRoute: typeof CareersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/careers_/quant-researcher': {
+      id: '/careers_/quant-researcher'
+      path: '/careers/quant-researcher'
+      fullPath: '/careers/quant-researcher'
+      preLoaderRoute: typeof CareersQuantResearcherRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/consultation': {
@@ -1018,6 +1038,7 @@ const rootRouteChildren: RootRouteChildren = {
   BacktestingRoute: BacktestingRoute,
   BookRoute: BookRoute,
   CareersRoute: CareersRoute,
+  CareersQuantResearcherRoute: CareersQuantResearcherRoute,
   ConsultationRoute: ConsultationRoute,
   ContactRoute: ContactRoute,
   CopyTradingRoute: CopyTradingRoute,

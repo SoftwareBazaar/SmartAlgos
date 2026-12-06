@@ -112,7 +112,7 @@ function Finance() {
             </p>
           </div>
           <Link
-            to="/careers"
+            to="/careers/quant-researcher"
             className="inline-flex shrink-0 items-center justify-center rounded-lg bg-gold px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-gold/90 transition-colors"
           >
             View role &amp; apply

@@ -182,7 +182,10 @@ function About() {
               <p className="mt-2 flex-1 text-sm text-muted-foreground leading-relaxed">
                 Python research, statistics, backtest methodology, multi-asset markets, and clear risk documentation.
               </p>
-              <Link to="/careers" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-gold hover:text-gold-soft">
+              <Link
+                to="/careers/quant-researcher"
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-gold hover:text-gold-soft"
+              >
                 Open role: quant researcher <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </article>

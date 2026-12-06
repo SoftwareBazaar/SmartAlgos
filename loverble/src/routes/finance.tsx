@@ -107,22 +107,16 @@ function Finance() {
               Quant researcher (part-time, remote)
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Backtesting, idea generation, risk models, and Python. Performance-based pay — ship clear research that
-              holds up under out-of-sample checks.
+              Backtesting, idea generation, risk models, and Python — paid on delivered research that survives
+              out-of-sample checks.
             </p>
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-              <li>Backtesting &amp; research workflow</li>
-              <li>Risk metrics &amp; model critique</li>
-              <li>Python (pandas / numpy stack)</li>
-              <li>Part-time · remote · paid on delivery</li>
-            </ul>
           </div>
-          <a
-            href="mailto:desk@smartalgosts.com?subject=Quant%20researcher%20application&body=Name%3A%0ALocation%2Ftimezone%3A%0AHours%20available%20per%20week%3A%0A%0ARelevant%20experience%20(backtesting%2C%20risk%2C%20Python)%3A%0A%0ALinks%20(GitHub%2C%20papers%2C%20notebooks)%3A%0A%0AOne%20example%20of%20a%20strategy%20or%20risk%20model%20you%20built%3A%0A"
+          <Link
+            to="/careers"
             className="inline-flex shrink-0 items-center justify-center rounded-lg bg-gold px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-gold/90 transition-colors"
           >
-            Apply via email
-          </a>
+            View role &amp; apply
+          </Link>
         </div>
       </aside>
 

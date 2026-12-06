@@ -27,6 +27,7 @@ const PUBLIC_EXACT = new Set([
   "/consultation",
   "/book",
   "/about",
+  "/careers",
   "/contact",
   "/privacy",
   "/privacy-policy",

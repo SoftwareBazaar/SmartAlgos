@@ -13,6 +13,7 @@ const doorLinks = [
 const researchLinks = [
   { label: "Decision Math", to: "/finance" as const },
   { label: "Research", to: "/research" as const },
+  { label: "Careers", to: "/careers" as const },
   { label: "About", to: "/about" as const },
   { label: "Portal", to: "/portal" as const },
 ];

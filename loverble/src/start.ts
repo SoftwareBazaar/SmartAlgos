@@ -22,6 +22,7 @@ import {
 } from "@/lib/portal-server";
 import { submitDeskMessage } from "@/lib/desk-message-server";
 import { listFinanceComments, submitFinanceComment } from "@/lib/finance-comments-server";
+import { submitSubscribe } from "@/lib/subscribe-server";
 
 /** Capital Paystack API — handled in middleware (reliable on Vercel/Nitro). */
 const capitalPaymentsMiddleware = createMiddleware().server(async ({ request, next }) => {
@@ -137,6 +138,17 @@ const portalMiddleware = createMiddleware().server(async ({ request, next }) => 
     } catch (err) {
       console.error("[Desk] Message error:", err);
       return Response.json({ success: false, error: "Could not send message" }, { status: 500 });
+    }
+  }
+
+  if (pathname === "/api/subscribe" && request.method === "POST") {
+    try {
+      const body = await request.json();
+      const result = await submitSubscribe(body);
+      return Response.json(result.body, { status: result.status });
+    } catch (err) {
+      console.error("[Subscribe] error:", err);
+      return Response.json({ success: false, error: "Could not subscribe" }, { status: 500 });
     }
   }
 

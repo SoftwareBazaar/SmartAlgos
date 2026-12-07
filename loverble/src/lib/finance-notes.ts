@@ -27,11 +27,14 @@ export type FinanceNote = {
 };
 
 export function noteCoverPath(slug: string): string {
+  // Versioned filenames bust CDN/browser cache when a cover is replaced.
+  if (slug === "wsa-banking-etf-fees-break-even") return "/notes/wsa-banking-etf-kes-10.jpg";
   return `/notes/${slug}.jpg`;
 }
 
 /** Smaller card thumbnail (720w) for the Decision Math index grid. */
 export function noteThumbPath(slug: string): string {
+  if (slug === "wsa-banking-etf-fees-break-even") return "/notes/thumbs/wsa-banking-etf-kes-10.jpg";
   return `/notes/thumbs/${slug}.jpg`;
 }
 
@@ -646,7 +649,7 @@ export const financeNotes: FinanceNote[] = [
       { label: "Div WHT", value: "5%" },
     ],
     headlineFigure: "1.25% TER · KES 10",
-    coverImage: noteCoverPath(KE_WSA_BANKING_ETF_SLUG),
+    coverImage: "/notes/wsa-banking-etf-kes-10.jpg",
     hasCalculator: true,
     published: true,
     jsonLd: {

@@ -33,23 +33,86 @@ function Warn({ children }: { children: ReactNode }) {
     </aside>
   );
 }
-function TW({ children }: { children: ReactNode }) {
-  return <div className="overflow-x-auto rounded-lg border border-border/60">{children}</div>;
+function TW({
+  children,
+  caption,
+  minW = "min-w-[560px]",
+}: {
+  children: ReactNode;
+  caption?: string;
+  minW?: string;
+}) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-gold/25 bg-card/20 shadow-[inset_0_1px_0_0_rgb(245_158_11_/_0.08)]">
+      <table className={`w-full text-sm ${minW}`}>
+        {caption ? (
+          <caption className="text-left px-4 pt-3 pb-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-gold">
+            {caption}
+          </caption>
+        ) : null}
+        {children}
+      </table>
+    </div>
+  );
 }
-function Td({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <td className={`px-3 py-2 text-sm text-muted-foreground border-b border-border/40 ${className}`}>{children}</td>;
-}
+
+type CellTone = "up" | "down" | "flat" | "pivot";
+const TONE: Record<CellTone, string> = {
+  up: "text-emerald-400 font-semibold",
+  down: "text-rose-400 font-semibold",
+  flat: "text-amber-200/90 font-medium",
+  pivot: "text-gold font-semibold",
+};
+
 function Th({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <th className={`px-3 py-2 text-xs font-semibold text-foreground bg-card/40 border-b border-border/40 text-left ${className}`}>{children}</th>;
+  return (
+    <th
+      className={`px-3.5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-gold/90 bg-gold/[0.07] border-b border-gold/30 text-left ${className}`}
+    >
+      {children}
+    </th>
+  );
 }
 function Thn({ children }: { children: ReactNode }) {
   return <Th className="text-right tabular-nums">{children}</Th>;
 }
-function Tdn({ children }: { children: ReactNode }) {
-  return <Td className="text-right tabular-nums">{children}</Td>;
+function Td({
+  children,
+  className = "",
+  tone,
+  strong,
+}: {
+  children: ReactNode;
+  className?: string;
+  tone?: CellTone;
+  strong?: boolean;
+}) {
+  return (
+    <td
+      className={`px-3.5 py-2.5 text-sm border-b border-border/35 align-top ${
+        tone ? TONE[tone] : strong ? "font-semibold text-foreground" : "text-muted-foreground"
+      } ${className}`}
+    >
+      {children}
+    </td>
+  );
+}
+function Tdn({ children, tone, strong }: { children: ReactNode; tone?: CellTone; strong?: boolean }) {
+  return (
+    <Td className="text-right tabular-nums" tone={tone} strong={strong}>
+      {children}
+    </Td>
+  );
+}
+function Tr({ children, alt }: { children: ReactNode; alt?: boolean }) {
+  return <tr className={alt ? "bg-gold/[0.03]" : "bg-transparent hover:bg-gold/[0.04]"}>{children}</tr>;
 }
 function Formula({ children }: { children: ReactNode }) {
-  return <pre className="rounded-lg border border-border/60 bg-card/30 p-4 text-sm font-mono overflow-x-auto whitespace-pre-wrap">{children}</pre>;
+  return (
+    <pre className="rounded-xl border border-gold/25 bg-gold/[0.04] p-4 text-sm font-mono text-foreground/90 overflow-x-auto whitespace-pre-wrap leading-relaxed">
+      {children}
+    </pre>
+  );
 }
 function Code({ children }: { children: ReactNode }) {
   return <code className="rounded bg-card/40 px-1.5 py-0.5 text-[0.9em]">{children}</code>;
@@ -289,29 +352,35 @@ export function WsaBankingEtf() {
             distributions were not published in the sources we could access. Confirm them in the Information Memorandum
             before relying on them.
           </Warn>
-          <TW>
-            <table className="w-full text-sm min-w-[480px]">
-              <thead><tr><Th>Item</Th><Th>Detail</Th></tr></thead>
-              <tbody>
-                {[
-                  ["Ticker", "WSAB.E0000"],
-                  ["Structure", "Open-ended, passively managed CIS, approved by CMA"],
-                  ["Issuer", "Wall Street Africa"],
-                  ["Fund manager", "Tradiam Asset Managers Limited"],
-                  ["Market maker", "Kestrel Capital (East Africa) Limited"],
-                  ["Custodian", "I&M Bank Limited"],
-                  ["Trustee", "MTC Trust and Corporate Services Limited"],
-                  ["Registrar", "CDSC"],
-                  ["Listing", "7 Dec 2026, NSE Main Investment Market Segment, initial NAV KES 10.00"],
-                  ["TER", "Capped at 1.25% p.a. of average net assets"],
-                  ["Distributions", "Semi-annual, subject to distributable income"],
-                  ["NAV publication", "Every business day before the NSE opens"],
-                  ["Where to buy", "Licensed stockbrokers, Hisa, Ziidi Trader (M-PESA app)"],
-                ].map(([k, v]) => (
-                  <tr key={k}><Td>{k}</Td><Td>{v}</Td></tr>
-                ))}
-              </tbody>
-            </table>
+          <TW caption="Fund terms" minW="min-w-[480px]">
+            <thead>
+              <tr>
+                <Th>Item</Th>
+                <Th>Detail</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["Ticker", "WSAB.E0000"],
+                ["Structure", "Open-ended, passively managed CIS, approved by CMA"],
+                ["Issuer", "Wall Street Africa"],
+                ["Fund manager", "Tradiam Asset Managers Limited"],
+                ["Market maker", "Kestrel Capital (East Africa) Limited"],
+                ["Custodian", "I&M Bank Limited"],
+                ["Trustee", "MTC Trust and Corporate Services Limited"],
+                ["Registrar", "CDSC"],
+                ["Listing", "7 Dec 2026, NSE Main Investment Market Segment, initial NAV KES 10.00"],
+                ["TER", "Capped at 1.25% p.a. of average net assets"],
+                ["Distributions", "Semi-annual, subject to distributable income"],
+                ["NAV publication", "Every business day before the NSE opens"],
+                ["Where to buy", "Licensed stockbrokers, Hisa, Ziidi Trader (M-PESA app)"],
+              ].map(([k, v], i) => (
+                <Tr key={k} alt={i % 2 === 1}>
+                  <Td strong>{k}</Td>
+                  <Td className={k === "TER" || k === "Ticker" ? "text-gold font-semibold" : undefined}>{v}</Td>
+                </Tr>
+              ))}
+            </tbody>
           </TW>
 
           <H3>Constituents and concentration</H3>
@@ -320,30 +389,40 @@ export function WsaBankingEtf() {
             derived from free-float market caps as at 30 November 2026. The Information Memorandum governs the actual
             weights.
           </P>
-          <TW>
-            <table className="w-full text-sm min-w-[560px]">
-              <thead>
-                <tr><Th>Bank</Th><Th>Ticker</Th><Thn>Free-float cap (KES bn)</Thn><Thn>Approx. weight</Thn></tr>
-              </thead>
-              <tbody>
-                {[
-                  ["Equity Group Holdings", "EQTY", "351.9", "21.6%"],
-                  ["KCB Group", "KCB", "255.0", "15.7%"],
-                  ["Co-operative Bank of Kenya", "COOP", "200.9", "12.3%"],
-                  ["Absa Bank Kenya", "ABSA", "153.2", "9.4%"],
-                  ["NCBA Group", "NCBA", "141.5", "8.7%"],
-                  ["I&M Group", "IMH", "137.4", "8.4%"],
-                  ["Standard Chartered Bank Kenya", "SCBK", "113.9", "7.0%"],
-                  ["Stanbic Holdings", "SBIC", "107.1", "6.6%"],
-                  ["BK Group (Rwanda)", "BKG", "54.3", "3.3%"],
-                  ["Diamond Trust Bank Kenya", "DTK", "45.1", "2.8%"],
-                  ["Family Bank", "FMLY", "43.8", "2.7%"],
-                  ["HF Group", "HFCK", "24.5", "1.5%"],
-                ].map(([name, ticker, cap, weight]) => (
-                  <tr key={ticker}><Td>{name}</Td><Td>{ticker}</Td><Tdn>{cap}</Tdn><Tdn>{weight}</Tdn></tr>
-                ))}
-              </tbody>
-            </table>
+          <TW caption="Index constituents · approx. free-float weights">
+            <thead>
+              <tr>
+                <Th>Bank</Th>
+                <Th>Ticker</Th>
+                <Thn>Free-float cap (KES bn)</Thn>
+                <Thn>Approx. weight</Thn>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["Equity Group Holdings", "EQTY", "351.9", "21.6%", true],
+                ["KCB Group", "KCB", "255.0", "15.7%", true],
+                ["Co-operative Bank of Kenya", "COOP", "200.9", "12.3%", true],
+                ["Absa Bank Kenya", "ABSA", "153.2", "9.4%", false],
+                ["NCBA Group", "NCBA", "141.5", "8.7%", false],
+                ["I&M Group", "IMH", "137.4", "8.4%", false],
+                ["Standard Chartered Bank Kenya", "SCBK", "113.9", "7.0%", false],
+                ["Stanbic Holdings", "SBIC", "107.1", "6.6%", false],
+                ["BK Group (Rwanda)", "BKG", "54.3", "3.3%", false],
+                ["Diamond Trust Bank Kenya", "DTK", "45.1", "2.8%", false],
+                ["Family Bank", "FMLY", "43.8", "2.7%", false],
+                ["HF Group", "HFCK", "24.5", "1.5%", false],
+              ].map(([name, ticker, cap, weight, top], i) => (
+                <Tr key={String(ticker)} alt={i % 2 === 1}>
+                  <Td strong={Boolean(top)}>{name as string}</Td>
+                  <Td className="font-mono text-xs text-gold/80">{ticker as string}</Td>
+                  <Tdn>{cap as string}</Tdn>
+                  <Tdn tone={top ? "pivot" : undefined} strong={!top}>
+                    {weight as string}
+                  </Tdn>
+                </Tr>
+              ))}
+            </tbody>
           </TW>
           <ul className="space-y-2 text-sm text-muted-foreground leading-relaxed list-disc pl-5">
             <li><strong className="text-foreground">Top 3 (Equity, KCB, Co-op):</strong> about 49.6%.</li>
@@ -376,44 +455,68 @@ Annual ETF fee = P × TER
 Break-even (years) = (DIY round trip − ETF round trip) ÷ (P × TER)`}</Formula>
 
           <H3>Case A: no minimum fee (c = 2.1%, N = 5)</H3>
-          <TW>
-            <table className="w-full text-sm min-w-[560px]">
-              <thead>
-                <tr><Thn>Amount (KES)</Thn><Thn>DIY round trip</Thn><Thn>ETF round trip</Thn><Thn>ETF saving</Thn><Thn>ETF fee/yr</Thn><Th>Break-even</Th></tr>
-              </thead>
-              <tbody>
-                {[
-                  ["5,000", "105", "105", "0", "62", "0 (DIY cheaper from day one)"],
-                  ["10,000", "210", "210", "0", "125", "0 (DIY cheaper from day one)"],
-                  ["25,000", "525", "525", "0", "312", "0 (DIY cheaper from day one)"],
-                  ["50,000", "1,050", "1,050", "0", "625", "0 (DIY cheaper from day one)"],
-                  ["100,000", "2,100", "2,100", "0", "1,250", "0 (DIY cheaper from day one)"],
-                ].map(([a, d, e, s, f, b]) => (
-                  <tr key={a}><Tdn>{a}</Tdn><Tdn>{d}</Tdn><Tdn>{e}</Tdn><Tdn>{s}</Tdn><Tdn>{f}</Tdn><Td>{b}</Td></tr>
-                ))}
-              </tbody>
-            </table>
+          <TW caption="Break-even · no minimum fee">
+            <thead>
+              <tr>
+                <Thn>Amount (KES)</Thn>
+                <Thn>DIY round trip</Thn>
+                <Thn>ETF round trip</Thn>
+                <Thn>ETF saving</Thn>
+                <Thn>ETF fee/yr</Thn>
+                <Th>Break-even</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["5,000", "105", "105", "0", "62", "0 (DIY cheaper from day one)"],
+                ["10,000", "210", "210", "0", "125", "0 (DIY cheaper from day one)"],
+                ["25,000", "525", "525", "0", "312", "0 (DIY cheaper from day one)"],
+                ["50,000", "1,050", "1,050", "0", "625", "0 (DIY cheaper from day one)"],
+                ["100,000", "2,100", "2,100", "0", "1,250", "0 (DIY cheaper from day one)"],
+              ].map(([a, d, e, s, f, b], i) => (
+                <Tr key={a} alt={i % 2 === 1}>
+                  <Tdn strong>{a}</Tdn>
+                  <Tdn>{d}</Tdn>
+                  <Tdn>{e}</Tdn>
+                  <Tdn tone="down">{s}</Tdn>
+                  <Tdn tone="flat">{f}</Tdn>
+                  <Td tone="down">{b}</Td>
+                </Tr>
+              ))}
+            </tbody>
           </TW>
           <P>With no minimum, there is no cost saving from one ticket. The ETF only buys convenience and diversification.</P>
 
           <H3>Case B: KES 100 minimum fee per trade (c = 2.1%, N = 5)</H3>
-          <TW>
-            <table className="w-full text-sm min-w-[560px]">
-              <thead>
-                <tr><Thn>Amount (KES)</Thn><Thn>DIY round trip</Thn><Thn>ETF round trip</Thn><Thn>ETF saving</Thn><Thn>ETF fee/yr</Thn><Th>Break-even</Th></tr>
-              </thead>
-              <tbody>
-                {[
-                  ["5,000", "500", "105", "790", "62", "12.6 yrs"],
-                  ["10,000", "500", "210", "580", "125", "4.6 yrs"],
-                  ["25,000", "525", "525", "0", "312", "0 (DIY cheaper from day one)"],
-                  ["50,000", "1,050", "1,050", "0", "625", "0 (DIY cheaper from day one)"],
-                  ["100,000", "2,100", "2,100", "0", "1,250", "0 (DIY cheaper from day one)"],
-                ].map(([a, d, e, s, f, b]) => (
-                  <tr key={a}><Tdn>{a}</Tdn><Tdn>{d}</Tdn><Tdn>{e}</Tdn><Tdn>{s}</Tdn><Tdn>{f}</Tdn><Td>{b}</Td></tr>
-                ))}
-              </tbody>
-            </table>
+          <TW caption="Break-even · KES 100 minimum fee">
+            <thead>
+              <tr>
+                <Thn>Amount (KES)</Thn>
+                <Thn>DIY round trip</Thn>
+                <Thn>ETF round trip</Thn>
+                <Thn>ETF saving</Thn>
+                <Thn>ETF fee/yr</Thn>
+                <Th>Break-even</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["5,000", "500", "105", "790", "62", "12.6 yrs", "up"],
+                ["10,000", "500", "210", "580", "125", "4.6 yrs", "up"],
+                ["25,000", "525", "525", "0", "312", "0 (DIY cheaper from day one)", "down"],
+                ["50,000", "1,050", "1,050", "0", "625", "0 (DIY cheaper from day one)", "down"],
+                ["100,000", "2,100", "2,100", "0", "1,250", "0 (DIY cheaper from day one)", "down"],
+              ].map(([a, d, e, s, f, b, tone], i) => (
+                <Tr key={a} alt={i % 2 === 1}>
+                  <Tdn strong>{a}</Tdn>
+                  <Tdn>{d}</Tdn>
+                  <Tdn>{e}</Tdn>
+                  <Tdn tone={tone as CellTone}>{s}</Tdn>
+                  <Tdn tone="flat">{f}</Tdn>
+                  <Td tone={tone as CellTone}>{b}</Td>
+                </Tr>
+              ))}
+            </tbody>
           </TW>
           <P>Even where a minimum exists, the advantage fades by about KES 25,000.</P>
 
@@ -431,50 +534,72 @@ Break-even (years) = (DIY round trip − ETF round trip) ÷ (P × TER)`}</Formul
             further 2.1% when you sell the whole position. The last column shows the same deposits in an MMF at the
             7.85% net yield.
           </P>
-          <TW>
-            <table className="w-full text-sm min-w-[700px]">
-              <thead>
-                <tr><Th>Scenario</Th><Thn>Monthly</Thn><Thn>Years</Thn><Thn>Deposited</Thn><Thn>After costs</Thn><Thn>MMF at 7.85%</Thn></tr>
-              </thead>
-              <tbody>
-                {[
-                  ["Conservative (8%)", "5,000", "5", "300,000", "337,989", "365,654"],
-                  ["", "5,000", "10", "600,000", "798,893", "899,087"],
-                  ["", "10,000", "5", "600,000", "675,978", "731,308"],
-                  ["", "10,000", "10", "1,200,000", "1,597,786", "1,798,174"],
-                  ["Base (14%)", "5,000", "5", "300,000", "392,536", "365,654"],
-                  ["", "5,000", "10", "600,000", "1,096,762", "899,087"],
-                  ["", "10,000", "5", "600,000", "785,073", "731,308"],
-                  ["", "10,000", "10", "1,200,000", "2,193,523", "1,798,174"],
-                  ["Bull (18%)", "5,000", "5", "300,000", "433,209", "365,654"],
-                  ["", "5,000", "10", "600,000", "1,358,893", "899,087"],
-                  ["", "10,000", "5", "600,000", "866,418", "731,308"],
-                  ["", "10,000", "10", "1,200,000", "2,717,786", "1,798,174"],
-                ].map(([s, m, y, d, a, mmf], i) => (
-                  <tr key={i}><Td>{s}</Td><Tdn>{m}</Tdn><Tdn>{y}</Tdn><Tdn>{d}</Tdn><Tdn>{a}</Tdn><Tdn>{mmf}</Tdn></tr>
-                ))}
-              </tbody>
-            </table>
+          <TW caption="Monthly investing projections · after entry and exit costs" minW="min-w-[700px]">
+            <thead>
+              <tr>
+                <Th>Scenario</Th>
+                <Thn>Monthly</Thn>
+                <Thn>Years</Thn>
+                <Thn>Deposited</Thn>
+                <Thn>After costs</Thn>
+                <Thn>MMF at 7.85%</Thn>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["Conservative (8%)", "5,000", "5", "300,000", "337,989", "365,654", "down"],
+                ["", "5,000", "10", "600,000", "798,893", "899,087", "down"],
+                ["", "10,000", "5", "600,000", "675,978", "731,308", "down"],
+                ["", "10,000", "10", "1,200,000", "1,597,786", "1,798,174", "down"],
+                ["Base (14%)", "5,000", "5", "300,000", "392,536", "365,654", "up"],
+                ["", "5,000", "10", "600,000", "1,096,762", "899,087", "up"],
+                ["", "10,000", "5", "600,000", "785,073", "731,308", "up"],
+                ["", "10,000", "10", "1,200,000", "2,193,523", "1,798,174", "up"],
+                ["Bull (18%)", "5,000", "5", "300,000", "433,209", "365,654", "up"],
+                ["", "5,000", "10", "600,000", "1,358,893", "899,087", "up"],
+                ["", "10,000", "5", "600,000", "866,418", "731,308", "up"],
+                ["", "10,000", "10", "1,200,000", "2,717,786", "1,798,174", "up"],
+              ].map(([s, m, y, d, a, mmf, tone], i) => (
+                <Tr key={i} alt={i % 2 === 1}>
+                  <Td strong={Boolean(s)}>{s}</Td>
+                  <Tdn>{m}</Tdn>
+                  <Tdn>{y}</Tdn>
+                  <Tdn>{d}</Tdn>
+                  <Tdn tone={tone as CellTone}>{a}</Tdn>
+                  <Tdn>{mmf}</Tdn>
+                </Tr>
+              ))}
+            </tbody>
           </TW>
           <P>The conservative case ends up below the MMF in every row. The base and bull cases beat it, but only if bank shares actually deliver 14%+ a year.</P>
 
           <H2 id="compare">4. Compared with other NSE-accessible funds</H2>
-          <TW>
-            <table className="w-full text-sm min-w-[640px]">
-              <thead>
-                <tr><Th>Dimension</Th><Th>WSA Banking ETF</Th><Th>Satrix MSCI World</Th><Th>Absa NewGold</Th><Th>Global S&P 500</Th></tr>
-              </thead>
-              <tbody>
-                {[
-                  ["Exposure", "12 NSE-listed banks", "Global developed-market equities", "Physical gold", "US large caps"],
-                  ["Currency", "KES (some regional)", "Foreign currencies", "Gold priced in USD", "USD"],
-                  ["Fee (TER)", "1.25%", "Check factsheet", "Check factsheet", "VOO 0.03%; CSPX 0.07%"],
-                  ["Role", "Local equity & dividends", "Global diversification", "Inflation/devaluation hedge", "Core global equity"],
-                ].map(([d, w, s, g, sp], i) => (
-                  <tr key={i}><Td className="font-medium text-foreground">{d}</Td><Td>{w}</Td><Td>{s}</Td><Td>{g}</Td><Td>{sp}</Td></tr>
-                ))}
-              </tbody>
-            </table>
+          <TW caption="Fund comparison" minW="min-w-[640px]">
+            <thead>
+              <tr>
+                <Th>Dimension</Th>
+                <Th>WSA Banking ETF</Th>
+                <Th>Satrix MSCI World</Th>
+                <Th>Absa NewGold</Th>
+                <Th>Global S&P 500</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["Exposure", "12 NSE-listed banks", "Global developed-market equities", "Physical gold", "US large caps"],
+                ["Currency", "KES (some regional)", "Foreign currencies", "Gold priced in USD", "USD"],
+                ["Fee (TER)", "1.25%", "Check factsheet", "Check factsheet", "VOO 0.03%; CSPX 0.07%"],
+                ["Role", "Local equity & dividends", "Global diversification", "Inflation/devaluation hedge", "Core global equity"],
+              ].map(([d, w, s, g, sp], i) => (
+                <Tr key={i} alt={i % 2 === 1}>
+                  <Td strong>{d}</Td>
+                  <Td tone={d === "Fee (TER)" ? "flat" : "pivot"}>{w}</Td>
+                  <Td>{s}</Td>
+                  <Td>{g}</Td>
+                  <Td>{sp}</Td>
+                </Tr>
+              ))}
+            </tbody>
           </TW>
           <P>A 1.25% fee is high next to global index funds. You pay it for local access, shilling pricing and dividends from banks.</P>
 

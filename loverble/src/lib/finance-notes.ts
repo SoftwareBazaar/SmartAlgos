@@ -69,6 +69,7 @@ export const KE_HELB_SLUG = "helb-loan-repayment-penalty-waiver-strategy";
 export const KE_QUICKMART_IPO_SLUG = "quickmart-ipo-valuation-and-investor-guide";
 export const KE_SACCO_MMF_SLUG = "sacco-vs-money-market-fund-kenya-yield-leverage-calculator";
 export const KE_KQ_DEBT_SWAP_SLUG = "kenya-airways-kq-debt-to-equity-swap-dilution-math";
+export const KE_WSA_BANKING_ETF_SLUG = "wsa-banking-etf-fees-break-even";
 export const US_ANTHROPIC_IPO_SLUG = "anthropic-ipo-ant-valuation-and-scenario-math";
 export const US_BUY_STOCKS_KE_SLUG = "buy-us-stocks-from-kenya-hisa-interactive-brokers";
 export const US_NOV20_SELL_OFF_SLUG = "nov-20-2026-sell-off-duration-volatility-analysis";
@@ -620,6 +621,50 @@ export const financeNotes: FinanceNote[] = [
             tickerSymbol: "NSE: KQ",
           },
           ...orgGraphExtras(`${SITE}/finance/ke/${KE_KQ_DEBT_SWAP_SLUG}`, "2026-12-01"),
+        },
+      ],
+    },
+  },
+  {
+    slug: KE_WSA_BANKING_ETF_SLUG,
+    day: 17,
+    category: "Kenya",
+    region: "ke",
+    title: "WSA Banking ETF at KES 10: The 1.25% Fee and Break-Even Math",
+    seoTitle: "WSA Banking ETF (WSAB.E0000) Fee and Break-Even Math",
+    shortTitle: "WSA Banking ETF — fees & break-even",
+    cardBlurb:
+      "Kenya's first locally domiciled ETF lists at KES 10. What the 1.25% TER and NSE brokerage costs mean vs buying bank shares or an MMF.",
+    description:
+      "What the 1.25% TER and NSE brokerage costs mean for buying the WSA Banking Index ETF (WSAB.E0000) versus bank shares or a money market fund.",
+    date: "7 Dec 2026",
+    dateISO: "2026-12-07",
+    readingMinutes: 10,
+    stats: [
+      { label: "TER", value: "1.25%" },
+      { label: "NSE cost", value: "~2.1%" },
+      { label: "Div WHT", value: "5%" },
+    ],
+    headlineFigure: "1.25% TER · KES 10",
+    coverImage: noteCoverPath(KE_WSA_BANKING_ETF_SLUG),
+    hasCalculator: true,
+    published: true,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          headline: "WSA Banking ETF (WSAB.E0000): Fee and Break-Even Math",
+          description:
+            "What the 1.25% TER and NSE brokerage costs mean for buying the WSA Banking Index ETF versus bank shares or an MMF.",
+          inLanguage: "en-KE",
+          image: `${SITE}/og/wsa-banking-etf-fees-break-even.jpg`,
+          about: {
+            "@type": "InvestmentFund",
+            name: "WSA Banking Index ETF",
+            tickerSymbol: "NSE: WSAB.E0000",
+          },
+          ...orgGraphExtras(`${SITE}/finance/ke/${KE_WSA_BANKING_ETF_SLUG}`, "2026-12-07"),
         },
       ],
     },

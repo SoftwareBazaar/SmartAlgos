@@ -3,9 +3,11 @@ import { ArrowLeft, Calculator, Clock } from "lucide-react";
 import { FinanceComments } from "@/components/finance/finance-comments";
 import { FinanceNotesSignup } from "@/components/finance/finance-notes-signup";
 import { KenyaAirwaysDebtSwap } from "@/components/finance/kenya-airways-debt-swap";
+import { WsaBankingEtf } from "@/components/finance/wsa-banking-etf";
 import { MarkdownNoteBody } from "@/components/finance/markdown-note-body";
 import {
   KE_KQ_DEBT_SWAP_SLUG,
+  KE_WSA_BANKING_ETF_SLUG,
   financeNoteAbsoluteUrl,
   financeNoteLinkTo,
   financeNotePath,
@@ -19,9 +21,19 @@ type KenyaLoaderData = { note: FinanceNote; markdown: string | null };
 
 const OG_BY_SLUG: Record<string, string> = {
   [KE_KQ_DEBT_SWAP_SLUG]: "https://www.smartalgosts.com/og/kenya-airways-debt-swap.jpg",
+  [KE_WSA_BANKING_ETF_SLUG]: "https://www.smartalgosts.com/og/wsa-banking-etf-fees-break-even.jpg",
 };
 
 const TOC_BY_SLUG: Record<string, Array<{ href: string; label: string }>> = {
+  [KE_WSA_BANKING_ETF_SLUG]: [
+    { href: "#tradeoff", label: "Core trade-off" },
+    { href: "#terms", label: "Fund terms" },
+    { href: "#math", label: "Decision math" },
+    { href: "#projection", label: "Projections" },
+    { href: "#compare", label: "Compared with others" },
+    { href: "#buy", label: "How to buy" },
+    { href: "#calc", label: "Calculator" },
+  ],
   [KE_KQ_DEBT_SWAP_SLUG]: [
     { href: "#status", label: "What’s approved" },
     { href: "#start", label: "Starting point" },
@@ -38,7 +50,7 @@ export const Route = createFileRoute("/finance_/ke/$slug")({
     const note = getFinanceNoteBySlug(params.slug);
     if (!note || !note.published || note.region !== "ke") throw notFound();
     const markdown = kenyaMarkdownBySlug[note.slug] ?? null;
-    if (!markdown && note.slug !== KE_KQ_DEBT_SWAP_SLUG) throw notFound();
+    if (!markdown && note.slug !== KE_KQ_DEBT_SWAP_SLUG && note.slug !== KE_WSA_BANKING_ETF_SLUG) throw notFound();
     return { note, markdown };
   },
   head: ({ loaderData }) => {
@@ -121,6 +133,7 @@ export const Route = createFileRoute("/finance_/ke/$slug")({
 
 function ArticleBody({ slug, markdown }: { slug: string; markdown: string | null }) {
   if (slug === KE_KQ_DEBT_SWAP_SLUG) return <KenyaAirwaysDebtSwap />;
+  if (slug === KE_WSA_BANKING_ETF_SLUG) return <WsaBankingEtf />;
   if (markdown) return <MarkdownNoteBody source={markdown} />;
   return null;
 }

@@ -21,7 +21,7 @@ type KenyaLoaderData = { note: FinanceNote; markdown: string | null };
 
 const OG_BY_SLUG: Record<string, string> = {
   [KE_KQ_DEBT_SWAP_SLUG]: "https://www.smartalgosts.com/og/kenya-airways-debt-swap.jpg",
-  [KE_WSA_BANKING_ETF_SLUG]: "https://www.smartalgosts.com/og/wsa-banking-etf-kes-10.jpg",
+  [KE_WSA_BANKING_ETF_SLUG]: "https://www.smartalgosts.com/og/wsa-banking-etf-kes-10-v2.jpg",
 };
 
 const TOC_BY_SLUG: Record<string, Array<{ href: string; label: string }>> = {

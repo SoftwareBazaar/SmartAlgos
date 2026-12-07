@@ -8,7 +8,8 @@ export const Route = createFileRoute("/about")({
       { title: `About — ${company.name}` },
       {
         name: "description",
-        content: `${company.name} brings financial systems thinking and quantitative research together. Operated by ${company.operator}.`,
+        content:
+          "John Wanyaga — quantitative researcher and systems developer. WorldQuant Research Consultant. Alpha research, risk modeling, and financial systems at Smart Algo STS.",
       },
     ],
   }),
@@ -21,11 +22,11 @@ function About() {
       <header className="mx-auto max-w-[720px] px-6 pt-20 pb-2">
         <p className="font-mono text-[10px] tracking-[0.16em] text-gold">ABOUT</p>
         <h1 className="mt-3 font-display text-[1.85rem] md:text-[2.35rem] font-semibold tracking-tight leading-[1.2] text-foreground">
-          Building trust into financial technology.
+          Quantitative research. Systematic trading. Financial systems.
         </h1>
         <p className="mt-4 text-sm text-muted-foreground leading-relaxed max-w-[54ch]">
-          Smart Algos brings financial systems thinking and quantitative research together — with clarity, careful
-          engineering, and evidence-led decisions.
+          Alpha research, statistical modeling, and quantitative infrastructure — with assumptions, methods, and
+          evidence clear enough to examine.
         </p>
       </header>
 
@@ -35,13 +36,13 @@ function About() {
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_90%_10%,rgb(245_158_11_/_0.1),transparent_42%)]" />
             <div className="relative grid lg:grid-cols-[1fr_auto] gap-8 items-center">
               <div className="max-w-2xl">
-                <p className="font-mono text-[9px] tracking-[0.14em] text-gold">ORIGIN · JANUARY 2025</p>
+                <p className="font-mono text-[9px] tracking-[0.14em] text-gold">SMART ALGO STS · EST. JANUARY 2025</p>
                 <h2 className="mt-3 font-display text-xl md:text-2xl font-semibold tracking-tight leading-snug">
                   Two complex disciplines. One shared need for trust.
                 </h2>
                 <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
                   Institutions need systems they can understand and control. Research needs methods whose assumptions
-                  can be examined. We build for both — financial software and systematic research.
+                  can be examined. Smart Algo STS builds for both — financial software and systematic research.
                 </p>
               </div>
               <div className="flex lg:flex-col items-center gap-3 text-gold font-mono text-[10px] tracking-[0.12em]">
@@ -88,7 +89,7 @@ function About() {
             </p>
             <h2 className="mt-2 text-lg font-semibold tracking-tight">John Wanyaga</h2>
             <p className="mt-1 text-[11px] text-muted-foreground leading-relaxed">
-              Founder · quantitative researcher
+              Quantitative Researcher &amp; Systems Developer
             </p>
             <span className="mt-4 inline-flex rounded border border-border px-2 py-1 font-mono text-[8px] tracking-wider text-muted-foreground">
               EST. JANUARY 2025
@@ -101,20 +102,32 @@ function About() {
               Quantitative research. Systematic trading. Financial systems.
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-[62ch]">
-              John Wanyaga is a quantitative researcher, systematic trader, and financial systems architect. He serves
-              as a <span className="text-foreground/90">Quantitative Research Consultant at WorldQuant</span> and
-              founded Smart Algo STS.
+              John Wanyaga is a quantitative researcher and financial systems developer focused on alpha research,
+              statistical modeling, and quantitative infrastructure. He serves as a{" "}
+              <span className="text-foreground/90">Quantitative Research Consultant at WorldQuant</span> and conducts
+              quantitative research and systems engineering at Smart Algo STS.
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-[62ch]">
-              Work spans FX, futures, ETFs, CFDs, and crypto research, alongside risk and operational technology for
-              banks, SACCOs, and microfinance institutions.
+              Work spans systematic research across FX, futures, ETFs, CFDs, and crypto, alongside quantitative risk and
+              operational systems for financial institutions including banks, SACCOs, and microfinance organizations.
             </p>
             <div className="pt-2 space-y-3">
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground/80">Focus</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground/80">
+                  Research &amp; trading focus
+                </h3>
                 <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed max-w-[62ch]">
-                  Alpha research, backtesting and validation, portfolio risk, automated execution; credit contagion
-                  modeling, IFRS 9 ECL, payment-switch reconciliation, and ALM.
+                  Alpha research, backtesting and out-of-sample validation, portfolio risk optimization, and execution
+                  systems.
+                </p>
+              </div>
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground/80">
+                  Institutional &amp; risk modeling
+                </h3>
+                <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed max-w-[62ch]">
+                  Credit contagion modeling, IFRS 9 ECL, predictive Asset-Liability Management (ALM), and payment-switch
+                  reconciliation.
                 </p>
               </div>
               <div>
@@ -140,22 +153,25 @@ function About() {
               <span className="font-mono text-[8px] tracking-wider text-muted-foreground">PRINCIPLES</span>
             </div>
             <h2 className="mt-6 font-display text-lg md:text-xl font-semibold tracking-tight">
-              To partners and future collaborators,
+              To partners, teams, and future collaborators,
             </h2>
             <div className="mt-4 space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>
                 Financial systems shape how people save, borrow, and transact. Quantitative models influence how capital
-                is understood. Both deserve clear reasoning and honest limits.
+                is understood and risked. Both deserve clear reasoning, rigorous testing, and honest limits.
               </p>
               <p>
-                We commit to state assumptions, explain limitations, and separate a design preview from a tested,
-                deployed service — earning confidence through the quality of the work.
+                I commit to stating assumptions, explaining model and data limitations, and clearly separating research
+                prototypes or design previews from tested, deployed systems — earning confidence through the quality and
+                reproducibility of the work.
               </p>
             </div>
             <div className="mt-7 flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-t border-border/60 pt-5">
               <span>
                 <strong className="block text-sm font-semibold">John Wanyaga</strong>
-                <span className="mt-1 block font-mono text-[9px] text-gold">Founder, Smart Algos</span>
+                <span className="mt-1 block font-mono text-[9px] text-gold">
+                  Quantitative Researcher &amp; Systems Developer
+                </span>
               </span>
               <span className="font-mono text-[9px] text-muted-foreground">Pride · Consistency · Trust</span>
             </div>
@@ -166,12 +182,12 @@ function About() {
       <section className="section-muted py-14">
         <div className="mx-auto max-w-[1080px] px-6">
           <div className="mb-7 max-w-xl">
-            <p className="font-mono text-[9px] tracking-[0.14em] text-gold">CAREER INTEREST</p>
+            <p className="font-mono text-[9px] tracking-[0.14em] text-gold">CAREERS</p>
             <h2 className="mt-2 font-display text-xl md:text-2xl font-semibold tracking-tight">
               People who care about getting the details right.
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              No open roles today. Express interest via the desk for future opportunities.
+              Open role for a part-time remote quant researcher — performance-based pay.
             </p>
           </div>
           <div className="grid md:grid-cols-2 gap-4">
@@ -210,7 +226,9 @@ function About() {
             <div>
               <p className="font-mono text-[9px] tracking-[0.14em] text-gold">START A CONVERSATION</p>
               <h2 className="mt-2 text-lg font-semibold tracking-tight">Bring a problem worth solving.</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Systems architecture or quantitative research — pick a track.</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Systems architecture or quantitative research — pick a track.
+              </p>
             </div>
             <Link
               to="/consultation"

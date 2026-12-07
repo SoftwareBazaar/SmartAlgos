@@ -658,7 +658,7 @@ export const financeNotes: FinanceNote[] = [
           description:
             "What the 1.25% TER and NSE brokerage costs mean for buying the WSA Banking Index ETF versus bank shares or an MMF.",
           inLanguage: "en-KE",
-          image: `${SITE}/og/wsa-banking-etf-fees-break-even.jpg`,
+          image: `${SITE}/og/wsa-banking-etf-kes-10.jpg`,
           about: {
             "@type": "InvestmentFund",
             name: "WSA Banking Index ETF",

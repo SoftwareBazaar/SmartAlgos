@@ -311,11 +311,13 @@
       <p class="lede">
         Single-file research desk for IPO pipelines and undervalued equities —
         price band <strong>$0–20</strong>, PE / PB / yield screens, fundamental + sentiment scores,
-        Kenya NSE &amp; global tracks. Portable JSON export for other projects.
+        Kenya NSE &amp; global tracks. Use it to decide what can consolidate into SmartAlgos
+        (Decision Math / loverble) vs what must stay separate.
       </p>
       <div class="meta-row">
         <span id="liveStatus" class="live-pill demo"><span class="dot"></span> Demo data</span>
         <span>KES 50k trial · Track A NSE · Track B global</span>
+        <span>v1.1 · consolidation map</span>
         <span id="asOf">—</span>
       </div>
     </header>
@@ -379,7 +381,8 @@
       <button class="tab active" data-tab="screen" type="button">Equity screen</button>
       <button class="tab" data-tab="ipo" type="button">IPO pipeline</button>
       <button class="tab" data-tab="checklist" type="button">Quant checklist</button>
-      <button class="tab" data-tab="feasibility" type="button">Is this possible?</button>
+      <button class="tab" data-tab="brokers" type="button">Brokers &amp; trial</button>
+      <button class="tab" data-tab="feasibility" type="button">Can we consolidate?</button>
       <button class="tab" data-tab="export" type="button">Export / reuse</button>
     </nav>
 
@@ -425,10 +428,59 @@
       <div class="checklist" id="checklist"></div>
     </section>
 
+    <section class="section panel" id="tab-brokers">
+      <h2>KES 50k dual-track trial · brokers</h2>
+      <p class="hint">Split ~KES 25k Kenya CDSC + ~KES 25k (~$194) offshore cash. Shorts on the USD sleeve: inverse ETFs until Reg-T equity ≥ $2,000.</p>
+      <div class="table-scroll" style="max-height:none">
+        <table>
+          <thead>
+            <tr>
+              <th>Track</th>
+              <th>Venue</th>
+              <th>Fit for trial</th>
+              <th>Watch</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge ke">A · KE</span></td>
+              <td>Standard Investment Bank / AIB-AXYS (CMA + CDSC)</td>
+              <td>Corporate CDSC; IPO applications; NSE cash equities</td>
+              <td>~2.1% all-in on small tickets; ask min fee / CDSC charges</td>
+            </tr>
+            <tr>
+              <td><span class="badge ke">A · KE</span></td>
+              <td>Hisa / Ziidi Trader</td>
+              <td>Retail speed for listed names (e.g. WSAB.E0000)</td>
+              <td>Not a substitute for corporate CDSC IPO allocations</td>
+            </tr>
+            <tr>
+              <td><span class="badge us">B · Global</span></td>
+              <td>Interactive Brokers</td>
+              <td>$0 cash-account minimum; KE onboarding path; fractions</td>
+              <td>Reg-T $2k for hard-to-borrow shorts — use inverse ETFs first</td>
+            </tr>
+            <tr>
+              <td><span class="badge us">B · Global</span></td>
+              <td>Alpaca</td>
+              <td>API-friendly US equities; paper + live</td>
+              <td>Confirm Kenya KYC acceptance; funding rails / FX spread</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="checklist" style="margin-top:1rem" id="trialPlan"></div>
+    </section>
+
     <section class="section panel" id="tab-feasibility">
-      <h2>Feasibility for SmartAlgos Ltd</h2>
-      <p class="hint">Honest map of what this single file can do now vs what you need when you port it into loverble / a broker stack.</p>
+      <h2>Can this consolidate into SmartAlgos?</h2>
+      <p class="hint">
+        Two different questions: (1) can Kenya + global IPO/undervalued research live in one reusable tool?
+        (2) can the whole <code style="font-family:var(--mono)">NEW ALGOSMART</code> tree become one product?
+      </p>
       <div class="feasibility" id="feasibility"></div>
+      <h2 style="margin-top:1.4rem">Reuse map (what goes where)</h2>
+      <div class="checklist" id="reuseMap"></div>
     </section>
 
     <section class="section panel" id="tab-export">
@@ -568,6 +620,36 @@
       undervaluedNote: "Priority hunt for SmartAlgos Track A — small tickets fit KES 5–8k tickets.",
     },
     {
+      id: "wsa-banking-etf",
+      name: "WSA Banking Index ETF (WSAB.E0000)",
+      market: "KE",
+      venue: "NSE Main Board ETF",
+      status: "Listed 7 Dec 2026 · NAV KES 10",
+      priceHint: "KES 10 unit · TER 1.25%",
+      stage: "ETF",
+      catalysts: ["First local ETF print", "NAV vs market spread", "Bank-sector total return vs MMF ~7.85% net"],
+      links: [
+        { label: "Decision Math note", href: "https://www.smartalgosts.com/finance/ke/wsa-banking-etf-fees-break-even" },
+        { label: "NSE", href: "https://www.nse.co.ke/" },
+      ],
+      undervaluedNote: "Not a stock screen hit — fee/break-even tool. Convenience vs DIY 12 banks; no cost edge without broker minimums.",
+    },
+    {
+      id: "anthropic-ipo",
+      name: "Anthropic (ANT) IPO",
+      market: "US",
+      venue: "Nasdaq",
+      status: "Priced / listed watch",
+      priceHint: "$83 IPO — outside $0–20 band",
+      stage: "IPO",
+      catalysts: ["Lock-up calendar", "S-1 compute commitments", "scenario EV vs peers"],
+      links: [
+        { label: "Decision Math note", href: "https://www.smartalgosts.com/finance/us/anthropic-ipo-ant-valuation-and-scenario-math" },
+        { label: "Renaissance", href: "https://www.renaissancecapital.com/IPO-Center" },
+      ],
+      undervaluedNote: "Mega-cap IPO — keep on pipeline for method, not for the $0–20 sleeve.",
+    },
+    {
       id: "us-small-ipo",
       name: "US small-cap IPO basket ($50–500M mcap)",
       market: "US",
@@ -596,13 +678,30 @@
   ];
 
   const FEASIBILITY = [
-    { status: "ok", label: "POSSIBLE", text: "Screening logic (PE, PB, yield, composite scores, $0–20 filter, JSON export) works fully offline in this single file — ready to port." },
-    { status: "partial", label: "PARTIAL", text: "Live US quotes via Yahoo often work through a CORS proxy from the browser; reliability varies. Prefer a tiny Node/Python proxy in production." },
-    { status: "partial", label: "PARTIAL", text: "NSE fundamentals: Yahoo .NR symbols exist but PE/PB/yield are frequently incomplete. Tafiti / African Financials / broker APIs needed for Kenya Track A truth." },
-    { status: "partial", label: "PARTIAL", text: "IPO pipeline: no free unified CMA API. Scrape/monitor CMA press + NSE news + Tafiti calendar, or manual weekly update (this file’s IPO cards)." },
-    { status: "blocked", label: "NEEDS KEY", text: "True sentiment (news NLP) and institutional ownership need Finnhub/Polygon/Benzinga keys or your own scrape pipeline." },
-    { status: "ok", label: "POSSIBLE", text: "KES 50k dual-track trial structure is operationally feasible: CDSC broker (KES 25k) + IBKR/Alpaca cash (≈$194) with inverse ETFs instead of hard-to-borrow shorts." },
-    { status: "blocked", label: "CONSTRAINT", text: "US Reg-T $2,000 minimum for stock shorting — do not plan naked shorts on the $194 sleeve." },
+    { status: "ok", label: "YES · RESEARCH", text: "Kenya undervalued screen + global $0–20 IPO watch + KES 50k dual-track plan can consolidate into THIS one portable file (and its JSON export). That is already working." },
+    { status: "ok", label: "YES · PORT", text: "Scoring + pipeline can move into loverble as a Decision Math tool or /research desk without rewriting the thesis — export JSON or call SmartAlgosIPOResearch.screen()." },
+    { status: "partial", label: "PARTIAL · SITE", text: "NEW ALGOSMART should NOT merge every folder into one app. Canonical product = loverble (TanStack/Vercel). Legacy Express/Railway root + 250+ MD guides stay archived, not consolidated." },
+    { status: "partial", label: "PARTIAL · DATA", text: "Live US quotes via Yahoo/CORS are flaky. NSE PE/PB/yield often incomplete on Yahoo .NR — Track A needs Tafiti / African Financials / broker packs for truth." },
+    { status: "partial", label: "PARTIAL · IPO API", text: "No free unified CMA API. Consolidate tracking by weekly update of this pipeline (or a small scrape job) — not by waiting for one feed." },
+    { status: "ok", label: "YES · TRIAL", text: "KES 50k dual-track is operationally feasible: CDSC (KES 25k) + IBKR/Alpaca cash (~$194) with inverse ETFs instead of Reg-T shorts." },
+    { status: "blocked", label: "NO · SHORTS", text: "Do not plan naked US stock shorts on the $194 sleeve (Reg-T $2,000). Inverse ETFs or paper until you scale." },
+    { status: "blocked", label: "NO · MONOLITH", text: "Do not consolidate Financial models Python engines, mobile, desktop, mpesa_reference, and loverble into one codebase in one shot — high breakage, zero clarity." },
+  ];
+
+  const TRIAL_PLAN = [
+    { title: "Week 1 — Corporate rails", body: "Certificate + CR12 + KRA PIN → corporate bank (KES + USD). All trial fills sit on SmartAlgos Ltd ledger." },
+    { title: "Week 2 — Open both tracks", body: "Kenya: corporate CDSC via SIB / AIB-AXYS, fund KES 25k. Global: IBKR or Alpaca cash, fund ~$194. Confirm FX/wire fees before first trade." },
+    { title: "Weeks 3–4 — Deploy", body: "Track A: 3–5 NSE deep-value / SME / IPO tickets at KES 5–8k each. Track B: 1 long + 1 inverse-ETF short sleeve, 1–2% risk." },
+    { title: "Month 2–3 — Score the trial", body: "Net return after FX, brokerage (~2.1% NSE), and WHT. Only then scale above KES 50k." },
+    { title: "CMA IPO alert (manual)", body: "Monday: check CMA press + NSE news + Tafiti IPO calendar. Paste new names into this pipeline / Export JSON into Decision Math." },
+  ];
+
+  const REUSE_MAP = [
+    { title: "Keep here (single file)", body: "Screen filters, potential score, IPO cards, trial checklist, JSON export — the research loop for $0–20 + Kenya value." },
+    { title: "Port into loverble Decision Math", body: "Publish selected screens as notes (Quickmart, WSA ETF fees, Anthropic scenarios already live). Next: a /research or /finance tool route that imports this JSON." },
+    { title: "Leave in Financial models/", body: "reconguard_engine_v2.py, spreadshield_engine_v2.py — execution/risk engines; not the same job as IPO valuation research." },
+    { title: "Archive, don’t merge", body: "Algosmart root Express app, client/, mobile/, desktop/, _archive/, 250+ status MD files — historical Railway stack. loverble is the live site." },
+    { title: "Shared backend already", body: "Supabase (ncikobfahncdgwvkfivz) + Vercel for loverble. New screener data can land as a table later; don’t rebuild auth/payments." },
   ];
 
   let equities = SEED_EQUITIES.map((r) => ({ ...r }));
@@ -810,13 +909,22 @@
         <div>${escapeHtml(f.text)}</div>
       </div>
     `).join("");
+    document.getElementById("reuseMap").innerHTML = REUSE_MAP.map((c) => `
+      <div class="check"><span class="badge ke">MAP</span><div><strong>${escapeHtml(c.title)}</strong><br>${escapeHtml(c.body)}</div></div>
+    `).join("");
+  }
+
+  function renderTrialPlan() {
+    document.getElementById("trialPlan").innerHTML = TRIAL_PLAN.map((c) => `
+      <div class="check"><span class="badge ipo">STEP</span><div><strong>${escapeHtml(c.title)}</strong><br>${escapeHtml(c.body)}</div></div>
+    `).join("");
   }
 
   function buildExportPayload(rows) {
     return {
       meta: {
         product: "SmartAlgosIPOResearch",
-        version: "1.0.0",
+        version: "1.1.0",
         generatedAt: new Date().toISOString(),
         fxKesPerUsd: FX_KES_PER_USD,
         liveMode,
@@ -1042,6 +1150,7 @@ console.table(hits);`;
   renderIpo();
   renderChecklist();
   renderFeasibility();
+  renderTrialPlan();
   runScreen();
 })();
   </script>

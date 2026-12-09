@@ -1,0 +1,13 @@
+{
+  "name": "smartalgos-ipo-research-desk",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node research-proxy.mjs",
+    "desk": "node research-proxy.mjs"
+  },
+  "dependencies": {
+    "yahoo-finance2": "^4.0.6"
+  }
+}

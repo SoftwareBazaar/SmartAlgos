@@ -778,8 +778,12 @@
     const pe = row.pe;
     const pb = row.pb;
     const y = row.divYield || 0;
-    if (row.market === "KE" && pe != null && pe < 8 && pb != null && pb < 0.8 && y > 8) {
-      return { label: "Undervalued", cls: "uv", reason: "Kenya deep-value triad" };
+    if (row.market === "KE" && pe != null && pe < 8 && y > 8 && (pb == null || pb < 0.8)) {
+      return {
+        label: "Undervalued",
+        cls: "uv",
+        reason: pb == null ? "Kenya PE+yield (PB n/a)" : "Kenya deep-value triad",
+      };
     }
     const peOk = pe != null && pe > 0 && pe <= filters.maxPe;
     const pbOk = pb != null && pb > 0 && pb <= filters.maxPb;
@@ -1023,17 +1027,27 @@
     refreshExport(lastFiltered);
   }
 
-  async function fetchViaProxy(targetUrl) {
-    const proxies = [
-      (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
-      (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-    ];
+  async function fetchJson(url) {
+    const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  }
+
+  /** Prefer local research-proxy.mjs (/api/*), then public CORS proxies. */
+  async function fetchViaProxy(yahooUrl) {
+    const local = yahooUrl.includes("quoteSummary")
+      ? `/api/summary?symbol=${encodeURIComponent(yahooUrl.split("/quoteSummary/")[1]?.split("?")[0] || "")}`
+      : null;
+    const tries = [];
+    if (local && local.includes("symbol=") && !local.endsWith("symbol=")) tries.push(local);
+    tries.push(
+      `https://corsproxy.io/?${encodeURIComponent(yahooUrl)}`,
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(yahooUrl)}`,
+    );
     let lastErr;
-    for (const make of proxies) {
+    for (const u of tries) {
       try {
-        const res = await fetch(make(targetUrl), { signal: AbortSignal.timeout(15000) });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return await res.json();
+        return await fetchJson(u);
       } catch (e) {
         lastErr = e;
       }
@@ -1046,19 +1060,26 @@
     for (let i = 0; i < symbols.length; i += 12) chunks.push(symbols.slice(i, i + 12));
     const bySym = {};
     for (const chunk of chunks) {
-      const target = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(chunk.join(","))}`;
+      const joined = chunk.join(",");
+      // 1) local proxy (best)
+      try {
+        const data = await fetchJson(`/api/quotes?symbols=${encodeURIComponent(joined)}`);
+        for (const q of data?.quoteResponse?.result || []) {
+          if (q?.symbol) bySym[q.symbol] = q;
+        }
+        if (Object.keys(bySym).length) continue;
+      } catch (_) { /* fall through */ }
+
+      const target = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(joined)}`;
       try {
         const data = await fetchViaProxy(target);
         for (const q of data?.quoteResponse?.result || []) {
           if (q?.symbol) bySym[q.symbol] = q;
         }
       } catch (_) {
-        // fall through — try one-by-one for this chunk
         for (const sym of chunk) {
           try {
-            const data = await fetchViaProxy(
-              `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(sym)}`
-            );
+            const data = await fetchJson(`/api/quotes?symbols=${encodeURIComponent(sym)}`);
             const q = data?.quoteResponse?.result?.[0];
             if (q?.symbol) bySym[q.symbol] = q;
           } catch (_) { /* skip */ }
@@ -1069,11 +1090,16 @@
   }
 
   async function fetchYahooSummary(symbol) {
-    const target =
-      `https://query2.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(symbol)}` +
-      `?modules=summaryDetail,defaultKeyStatistics,financialData,price`;
-    const data = await fetchViaProxy(target);
-    return data?.quoteSummary?.result?.[0] || null;
+    try {
+      const data = await fetchJson(`/api/summary?symbol=${encodeURIComponent(symbol)}`);
+      return data?.quoteSummary?.result?.[0] || null;
+    } catch (_) {
+      const target =
+        `https://query2.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(symbol)}` +
+        `?modules=summaryDetail,defaultKeyStatistics,financialData,price`;
+      const data = await fetchViaProxy(target);
+      return data?.quoteSummary?.result?.[0] || null;
+    }
   }
 
   function applyYahoo(row, q, summary) {
@@ -1143,15 +1169,11 @@
     const updated = [];
     for (const row of equities) {
       let next = { ...row };
-      const q = bySym[row.ticker];
+      const q = bySym[row.ticker] || bySym[row.ticker.replace(/\.NR$/i, "")] ;
       let summary = null;
-      // Enrich when quote missing multiples (common on .NR)
-      if (q && (q.trailingPE == null || q.priceToBook == null)) {
+      // Only hit summary when quote exists but multiples are still missing
+      if (q && q.trailingPE == null && q.priceToBook == null && row.market !== "KE") {
         try { summary = await fetchYahooSummary(row.ticker); } catch (_) { /* optional */ }
-      } else if (!q) {
-        try {
-          summary = await fetchYahooSummary(row.ticker);
-        } catch (_) { /* optional */ }
       }
       if (q || summary) {
         next = applyYahoo(row, q, summary);

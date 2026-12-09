@@ -302,6 +302,34 @@
     .toast.show { opacity: 1; transform: none; }
 
     .add-row { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; margin-top: 0.75rem; }
+
+    .country-filter {
+      display: flex; flex-wrap: wrap; gap: 0.45rem;
+      margin: 0.85rem 0 0.15rem;
+    }
+    .country-btn {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.7);
+      color: var(--ink-soft);
+      border-radius: 999px;
+      padding: 0.45rem 0.95rem;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+    .country-btn.active {
+      background: var(--ink);
+      color: #f4faf6;
+      border-color: var(--ink);
+    }
+    .country-btn[data-country="KE"].active { background: var(--leaf); border-color: var(--leaf); }
+    .country-btn[data-country="GLOBAL"].active { background: var(--steel); border-color: var(--steel); }
+    .live-tag {
+      display: inline-block; margin-left: 0.35rem;
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.04em;
+      padding: 0.1rem 0.35rem; border-radius: 4px;
+      background: rgba(45,154,98,0.18); color: var(--leaf);
+      vertical-align: middle;
+    }
   </style>
 </head>
 <body>
@@ -317,7 +345,7 @@
       <div class="meta-row">
         <span id="liveStatus" class="live-pill demo"><span class="dot"></span> Demo data</span>
         <span>KES 50k trial · Track A NSE · Track B global</span>
-        <span>v1.1 · consolidation map</span>
+        <span>v1.2 · live Yahoo · Kenya/Global filter</span>
         <span id="asOf">—</span>
       </div>
     </header>
@@ -340,16 +368,19 @@
             <input id="minYield" type="number" value="0" min="0" step="0.5" />
           </label>
           <label class="field">Min potential score
-            <input id="minScore" type="number" value="45" min="0" max="100" step="5" />
+            <input id="minScore" type="number" value="40" min="0" max="100" step="5" />
           </label>
-          <label class="field">Market
-            <select id="market">
-              <option value="all">All</option>
-              <option value="KE">Kenya NSE</option>
-              <option value="US">US / Global</option>
-              <option value="IPO">IPO / Pipeline only</option>
+          <label class="field">Focus
+            <select id="focus">
+              <option value="equities">Equities ($0–20)</option>
+              <option value="ipo">Recent / IPO-ish only</option>
             </select>
           </label>
+        </div>
+        <div class="country-filter" id="countryFilter" role="group" aria-label="Country filter">
+          <button type="button" class="country-btn active" data-country="ALL">All</button>
+          <button type="button" class="country-btn" data-country="KE">Kenya</button>
+          <button type="button" class="country-btn" data-country="GLOBAL">Global</button>
         </div>
         <div class="add-row">
           <input id="customTicker" placeholder="Add ticker (e.g. SOFI, EQTY.NR, F)" />
@@ -357,7 +388,7 @@
         </div>
         <div class="actions">
           <button class="btn-primary" id="btnScan" type="button">Run screen</button>
-          <button class="btn-ghost" id="btnLive" type="button">Try live Yahoo quotes</button>
+          <button class="btn-ghost" id="btnLive" type="button">Refresh live data</button>
           <button class="btn-amber" id="btnExport" type="button">Export JSON</button>
           <button class="btn-ghost" id="btnCopy" type="button">Copy module</button>
         </div>
@@ -527,29 +558,50 @@
 (function () {
   "use strict";
 
-  const FX_KES_PER_USD = 129; // approximate; edit when porting
+  let FX_KES_PER_USD = 129; // updated from live USDKES=X when available
 
-  /** Seeded research universe — replace / extend freely */
+  /** Universe stubs — prices/multiples overwritten by Yahoo live fetch */
+  function stub(partial) {
+    return {
+      pe: null, pb: null, divYield: 0, epsGrowth: 0.05, revenueGrowth: 0.05,
+      debtToEquity: 1, sentimentHint: 50, ipoAgeDays: null, live: false, ...partial,
+    };
+  }
+
   const SEED_EQUITIES = [
-    // Kenya NSE (prices in KES)
-    { ticker: "EQTY.NR", name: "Equity Group", market: "KE", currency: "KES", price: 52.5, pe: 4.8, pb: 0.72, divYield: 9.2, epsGrowth: 0.12, revenueGrowth: 0.14, debtToEquity: 0.9, sentimentHint: 62, ipoAgeDays: null, sector: "Banks", notes: "Classic NSE value: low PE/PB, high yield." },
-    { ticker: "KCB.NR", name: "KCB Group", market: "KE", currency: "KES", price: 42.0, pe: 3.9, pb: 0.55, divYield: 10.5, epsGrowth: 0.08, revenueGrowth: 0.1, debtToEquity: 1.1, sentimentHint: 58, ipoAgeDays: null, sector: "Banks", notes: "Deep value bank; watch NPL cycle." },
-    { ticker: "SCOM.NR", name: "Safaricom", market: "KE", currency: "KES", price: 18.2, pe: 11.5, pb: 2.4, divYield: 5.8, epsGrowth: 0.06, revenueGrowth: 0.07, debtToEquity: 0.6, sentimentHint: 70, ipoAgeDays: null, sector: "Telecom", notes: "Quality compounder; rarely 'cheap' on PB." },
-    { ticker: "BAT.NR", name: "BAT Kenya", market: "KE", currency: "KES", price: 380, pe: 7.2, pb: 1.9, divYield: 11.0, epsGrowth: 0.04, revenueGrowth: 0.03, debtToEquity: 0.4, sentimentHint: 48, ipoAgeDays: null, sector: "Consumer", notes: "High yield; ESG / regulatory overhang." },
-    { ticker: "COOP.NR", name: "Co-op Bank", market: "KE", currency: "KES", price: 14.5, pe: 4.1, pb: 0.68, divYield: 9.8, epsGrowth: 0.1, revenueGrowth: 0.11, debtToEquity: 0.85, sentimentHint: 60, ipoAgeDays: null, sector: "Banks", notes: "In $0–20 USD band (~$0.11); local value screen hit." },
-    { ticker: "ABSA.NR", name: "Absa Kenya", market: "KE", currency: "KES", price: 15.8, pe: 5.0, pb: 0.75, divYield: 8.4, epsGrowth: 0.09, revenueGrowth: 0.08, debtToEquity: 1.0, sentimentHint: 55, ipoAgeDays: null, sector: "Banks", notes: "PB under 0.8; yield screen candidate." },
-    { ticker: "KQ.NR", name: "Kenya Airways", market: "KE", currency: "KES", price: 4.2, pe: null, pb: null, divYield: 0, epsGrowth: 0.2, revenueGrowth: 0.15, debtToEquity: 4.5, sentimentHint: 42, ipoAgeDays: null, sector: "Airlines", notes: "Speculative; debt & restructuring dominate." },
+    // Kenya NSE (.NR on Yahoo)
+    stub({ ticker: "EQTY.NR", name: "Equity Group", market: "KE", currency: "KES", price: 50, sector: "Banks", notes: "NSE bank · deep-value screen candidate." }),
+    stub({ ticker: "KCB.NR", name: "KCB Group", market: "KE", currency: "KES", price: 40, sector: "Banks", notes: "NSE bank · NPL / sovereign exposure." }),
+    stub({ ticker: "COOP.NR", name: "Co-op Bank", market: "KE", currency: "KES", price: 15, sector: "Banks", notes: "NSE bank · usually in $0–20 USD band." }),
+    stub({ ticker: "ABSA.NR", name: "Absa Kenya", market: "KE", currency: "KES", price: 16, sector: "Banks", notes: "NSE bank." }),
+    stub({ ticker: "NCBA.NR", name: "NCBA Group", market: "KE", currency: "KES", price: 45, sector: "Banks", notes: "NSE bank · WSA ETF constituent." }),
+    stub({ ticker: "IMH.NR", name: "I&M Group", market: "KE", currency: "KES", price: 35, sector: "Banks", notes: "NSE bank." }),
+    stub({ ticker: "SCBK.NR", name: "StanChart Kenya", market: "KE", currency: "KES", price: 220, sector: "Banks", notes: "NSE bank · check $ band via FX." }),
+    stub({ ticker: "SBIC.NR", name: "Stanbic Holdings", market: "KE", currency: "KES", price: 140, sector: "Banks", notes: "NSE bank." }),
+    stub({ ticker: "DTK.NR", name: "Diamond Trust", market: "KE", currency: "KES", price: 55, sector: "Banks", notes: "NSE bank." }),
+    stub({ ticker: "SCOM.NR", name: "Safaricom", market: "KE", currency: "KES", price: 18, sector: "Telecom", notes: "Quality compounder; rarely deep-value on PB." }),
+    stub({ ticker: "BAT.NR", name: "BAT Kenya", market: "KE", currency: "KES", price: 380, sector: "Consumer", notes: "High-yield consumer; ESG overhang." }),
+    stub({ ticker: "EABL.NR", name: "EABL", market: "KE", currency: "KES", price: 180, sector: "Consumer", notes: "Brewery / consumer staple." }),
+    stub({ ticker: "KQ.NR", name: "Kenya Airways", market: "KE", currency: "KES", price: 5, debtToEquity: 4.5, sentimentHint: 40, sector: "Airlines", notes: "Debt / dilution risk — speculative." }),
+    stub({ ticker: "HFCK.NR", name: "HF Group", market: "KE", currency: "KES", price: 6, sector: "Banks", notes: "Smaller bank · SME-ticket friendly." }),
 
-    // US / global sub-$20 style names (illustrative — refresh with live)
-    { ticker: "F", name: "Ford", market: "US", currency: "USD", price: 10.8, pe: 12.2, pb: 1.05, divYield: 5.1, epsGrowth: 0.05, revenueGrowth: 0.03, debtToEquity: 2.2, sentimentHint: 52, ipoAgeDays: null, sector: "Auto", notes: "Cyclical value; EV transition risk." },
-    { ticker: "SOFI", name: "SoFi", market: "US", currency: "USD", price: 14.2, pe: 38, pb: 2.1, divYield: 0, epsGrowth: 0.35, revenueGrowth: 0.28, debtToEquity: 0.3, sentimentHint: 68, ipoAgeDays: 1200, sector: "Fintech", notes: "Growth > value; not undervalued on PE." },
-    { ticker: "PLUG", name: "Plug Power", market: "US", currency: "USD", price: 2.4, pe: null, pb: 0.9, divYield: 0, epsGrowth: -0.2, revenueGrowth: 0.1, debtToEquity: 0.7, sentimentHint: 35, ipoAgeDays: null, sector: "Clean tech", notes: "Cash-burn / high PS archetype — short-study candidate." },
-    { ticker: "SNAP", name: "Snap", market: "US", currency: "USD", price: 11.5, pe: null, pb: 5.5, divYield: 0, epsGrowth: 0.15, revenueGrowth: 0.12, debtToEquity: 1.8, sentimentHint: 45, ipoAgeDays: null, sector: "Internet", notes: "Post-growth reset; valuation on sales not PE." },
-    { ticker: "NU", name: "Nu Holdings", market: "US", currency: "USD", price: 12.8, pe: 22, pb: 4.8, divYield: 0, epsGrowth: 0.4, revenueGrowth: 0.45, debtToEquity: 0.5, sentimentHint: 72, ipoAgeDays: 900, sector: "Fintech EM", notes: "EM fintech growth; premium multiples." },
-    { ticker: "BABA", name: "Alibaba", market: "US", currency: "USD", price: 88, pe: 11, pb: 1.4, divYield: 1.2, epsGrowth: 0.08, revenueGrowth: 0.06, debtToEquity: 0.25, sentimentHint: 55, ipoAgeDays: null, sector: "Internet CN", notes: "Outside $0–20; kept for relative-value context." },
-    { ticker: "GRAB", name: "Grab", market: "US", currency: "USD", price: 4.9, pe: 55, pb: 2.0, divYield: 0, epsGrowth: 0.5, revenueGrowth: 0.2, debtToEquity: 0.2, sentimentHint: 60, ipoAgeDays: 1100, sector: "Superapp", notes: "Sub-$20 EM IPO legacy; improving path to profit." },
-    { ticker: "PATH", name: "UiPath", market: "US", currency: "USD", price: 13.1, pe: null, pb: 4.2, divYield: 0, epsGrowth: 0.18, revenueGrowth: 0.1, debtToEquity: 0.1, sentimentHint: 50, ipoAgeDays: 1400, sector: "Software", notes: "Post-IPO cooldown; high PS history." },
-    { ticker: "AMC", name: "AMC Ent.", market: "US", currency: "USD", price: 3.8, pe: null, pb: null, divYield: 0, epsGrowth: -0.1, revenueGrowth: -0.05, debtToEquity: 8, sentimentHint: 40, ipoAgeDays: null, sector: "Media", notes: "Sentiment-driven; weak fundamentals." },
+    // Global / US — focus sub-$20 + a few context names
+    stub({ ticker: "F", name: "Ford", market: "US", currency: "USD", price: 11, sector: "Auto", notes: "Cyclical value." }),
+    stub({ ticker: "SOFI", name: "SoFi", market: "US", currency: "USD", price: 14, ipoAgeDays: 1200, sector: "Fintech", notes: "Growth fintech." }),
+    stub({ ticker: "PLUG", name: "Plug Power", market: "US", currency: "USD", price: 2.5, sentimentHint: 35, sector: "Clean tech", notes: "Cash-burn archetype." }),
+    stub({ ticker: "SNAP", name: "Snap", market: "US", currency: "USD", price: 11, sector: "Internet", notes: "Post-growth reset." }),
+    stub({ ticker: "NU", name: "Nu Holdings", market: "US", currency: "USD", price: 12, ipoAgeDays: 900, sector: "Fintech EM", notes: "EM fintech." }),
+    stub({ ticker: "GRAB", name: "Grab", market: "US", currency: "USD", price: 5, ipoAgeDays: 1100, sector: "Superapp", notes: "EM IPO legacy." }),
+    stub({ ticker: "PATH", name: "UiPath", market: "US", currency: "USD", price: 13, ipoAgeDays: 1400, sector: "Software", notes: "Post-IPO software." }),
+    stub({ ticker: "AMC", name: "AMC", market: "US", currency: "USD", price: 4, debtToEquity: 6, sentimentHint: 40, sector: "Media", notes: "Sentiment-driven." }),
+    stub({ ticker: "RIVN", name: "Rivian", market: "US", currency: "USD", price: 13, ipoAgeDays: 1100, sector: "EV", notes: "Post-IPO EV." }),
+    stub({ ticker: "LCID", name: "Lucid", market: "US", currency: "USD", price: 2.5, ipoAgeDays: 1300, sector: "EV", notes: "Cash-burn EV." }),
+    stub({ ticker: "NIO", name: "NIO", market: "US", currency: "USD", price: 4.5, sector: "EV CN", notes: "China EV ADR." }),
+    stub({ ticker: "PINS", name: "Pinterest", market: "US", currency: "USD", price: 30, sector: "Internet", notes: "Context name — may fall outside $0–20." }),
+    stub({ ticker: "BABA", name: "Alibaba", market: "US", currency: "USD", price: 85, sector: "Internet CN", notes: "Context relative-value — usually >$20." }),
+    stub({ ticker: "INTC", name: "Intel", market: "US", currency: "USD", price: 22, sector: "Semiconductors", notes: "Context — check live $ band." }),
+    stub({ ticker: "VALE", name: "Vale", market: "US", currency: "USD", price: 10, sector: "Materials", notes: "EM materials ADR." }),
+    stub({ ticker: "ITUB", name: "Itaú Unibanco", market: "US", currency: "USD", price: 6, sector: "Banks EM", notes: "EM bank ADR." }),
   ];
 
   const IPO_PIPELINE = [
@@ -707,6 +759,7 @@
   let equities = SEED_EQUITIES.map((r) => ({ ...r }));
   let liveMode = false;
   let lastFiltered = [];
+  let countryFilter = "ALL"; // ALL | KE | GLOBAL
 
   function toast(msg) {
     const el = document.getElementById("toast");
@@ -806,8 +859,9 @@
       maxPe: num("maxPe", 15),
       maxPb: num("maxPb", 1.2),
       minYield: num("minYield", 0),
-      minScore: num("minScore", 45),
-      market: document.getElementById("market").value,
+      minScore: num("minScore", 40),
+      country: countryFilter,
+      focus: document.getElementById("focus").value,
     };
   }
 
@@ -823,16 +877,9 @@
         return { ...row, ...scored, usd: usdPrice(row) };
       })
       .filter((row) => {
-        if (filters.market === "KE" && row.market !== "KE") return false;
-        if (filters.market === "US" && row.market !== "US") return false;
-        if (filters.market === "IPO") {
-          const isIpo = row.ipoAgeDays != null || (row.notes || "").toLowerCase().includes("ipo");
-          if (!isIpo && row.market === "US" && !(row.ipoAgeDays != null)) {
-            // keep only IPO-ish; for equity tab IPO filter focuses pipeline — still allow recent IPOs
-          }
-          if (row.ipoAgeDays == null && row.market === "KE") return false;
-          if (row.ipoAgeDays == null && row.market === "US") return false;
-        }
+        if (filters.country === "KE" && row.market !== "KE") return false;
+        if (filters.country === "GLOBAL" && row.market === "KE") return false;
+        if (filters.focus === "ipo" && row.ipoAgeDays == null) return false;
         if (row.usd > filters.maxPrice) return false;
         if (row.score < filters.minScore) return false;
         return true;
@@ -854,7 +901,8 @@
       return `<tr>
         <td><span class="ticker">${escapeHtml(r.ticker)}</span>
           <span class="name">${escapeHtml(r.name)} · ${escapeHtml(r.sector || "")}</span>
-          <span class="badge ${r.market === "KE" ? "ke" : "us"}">${r.market}</span>
+          <span class="badge ${r.market === "KE" ? "ke" : "us"}">${r.market === "KE" ? "Kenya" : "Global"}</span>
+          ${r.live ? `<span class="live-tag">LIVE</span>` : ""}
         </td>
         <td>${px}</td>
         <td>${pe}</td>
@@ -975,8 +1023,7 @@
     refreshExport(lastFiltered);
   }
 
-  async function fetchYahooQuote(symbol) {
-    const target = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(symbol)}`;
+  async function fetchViaProxy(targetUrl) {
     const proxies = [
       (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
       (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
@@ -984,12 +1031,9 @@
     let lastErr;
     for (const make of proxies) {
       try {
-        const res = await fetch(make(target), { signal: AbortSignal.timeout(12000) });
+        const res = await fetch(make(targetUrl), { signal: AbortSignal.timeout(15000) });
         if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        const q = data?.quoteResponse?.result?.[0];
-        if (!q) throw new Error("No quote");
-        return q;
+        return await res.json();
       } catch (e) {
         lastErr = e;
       }
@@ -997,55 +1041,136 @@
     throw lastErr || new Error("fetch failed");
   }
 
-  function applyYahoo(row, q) {
-    const price = q.regularMarketPrice ?? row.price;
-    const pe = q.trailingPE ?? q.forwardPE ?? row.pe;
-    const pb = q.priceToBook ?? row.pb;
-    const divYield = q.trailingAnnualDividendYield != null
-      ? q.trailingAnnualDividendYield * 100
-      : (q.dividendYield != null ? q.dividendYield * 100 : row.divYield);
+  async function fetchYahooQuotesBatch(symbols) {
+    const chunks = [];
+    for (let i = 0; i < symbols.length; i += 12) chunks.push(symbols.slice(i, i + 12));
+    const bySym = {};
+    for (const chunk of chunks) {
+      const target = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(chunk.join(","))}`;
+      try {
+        const data = await fetchViaProxy(target);
+        for (const q of data?.quoteResponse?.result || []) {
+          if (q?.symbol) bySym[q.symbol] = q;
+        }
+      } catch (_) {
+        // fall through — try one-by-one for this chunk
+        for (const sym of chunk) {
+          try {
+            const data = await fetchViaProxy(
+              `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(sym)}`
+            );
+            const q = data?.quoteResponse?.result?.[0];
+            if (q?.symbol) bySym[q.symbol] = q;
+          } catch (_) { /* skip */ }
+        }
+      }
+    }
+    return bySym;
+  }
+
+  async function fetchYahooSummary(symbol) {
+    const target =
+      `https://query2.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(symbol)}` +
+      `?modules=summaryDetail,defaultKeyStatistics,financialData,price`;
+    const data = await fetchViaProxy(target);
+    return data?.quoteSummary?.result?.[0] || null;
+  }
+
+  function applyYahoo(row, q, summary) {
+    const sd = summary?.summaryDetail || {};
+    const ks = summary?.defaultKeyStatistics || {};
+    const fd = summary?.financialData || {};
+    const price = q?.regularMarketPrice ?? summary?.price?.regularMarketPrice?.raw ?? row.price;
+    const peRaw = q?.trailingPE ?? q?.forwardPE ?? sd.trailingPE?.raw ?? sd.forwardPE?.raw ?? ks.trailingPE?.raw;
+    const pbRaw = q?.priceToBook ?? ks.priceToBook?.raw ?? sd.priceToBook?.raw;
+    let divYield = row.divYield;
+    if (q?.trailingAnnualDividendYield != null) divYield = q.trailingAnnualDividendYield * 100;
+    else if (q?.dividendYield != null) divYield = q.dividendYield * (q.dividendYield <= 1 ? 100 : 1);
+    else if (sd.dividendYield?.raw != null) divYield = sd.dividendYield.raw * (sd.dividendYield.raw <= 1 ? 100 : 1);
+    else if (sd.trailingAnnualDividendYield?.raw != null) {
+      divYield = sd.trailingAnnualDividendYield.raw * (sd.trailingAnnualDividendYield.raw <= 1 ? 100 : 1);
+    }
+    const epsGrowth = fd.earningsGrowth?.raw ?? row.epsGrowth;
+    const revenueGrowth = fd.revenueGrowth?.raw ?? row.revenueGrowth;
+    const debtToEquity = fd.debtToEquity?.raw != null ? fd.debtToEquity.raw / 100 : row.debtToEquity;
+    const cur = (q?.currency || summary?.price?.currency || row.currency || "USD").toUpperCase();
     return {
       ...row,
-      price: price ?? row.price,
-      pe: pe != null && Number.isFinite(pe) ? pe : row.pe,
-      pb: pb != null && Number.isFinite(pb) ? pb : row.pb,
+      price: price != null && Number.isFinite(price) ? price : row.price,
+      pe: peRaw != null && Number.isFinite(peRaw) ? peRaw : row.pe,
+      pb: pbRaw != null && Number.isFinite(pbRaw) ? pbRaw : row.pb,
       divYield: divYield != null && Number.isFinite(divYield) ? divYield : row.divYield,
-      name: q.shortName || q.longName || row.name,
-      currency: q.currency === "KES" ? "KES" : (row.currency || "USD"),
+      epsGrowth: epsGrowth != null && Number.isFinite(epsGrowth) ? epsGrowth : row.epsGrowth,
+      revenueGrowth: revenueGrowth != null && Number.isFinite(revenueGrowth) ? revenueGrowth : row.revenueGrowth,
+      debtToEquity: debtToEquity != null && Number.isFinite(debtToEquity) ? debtToEquity : row.debtToEquity,
+      name: q?.shortName || q?.longName || summary?.price?.shortName || row.name,
+      currency: cur === "KES" ? "KES" : (row.market === "KE" ? "KES" : "USD"),
       live: true,
     };
+  }
+
+  async function refreshFx() {
+    try {
+      const bySym = await fetchYahooQuotesBatch(["KES=X", "USDKES=X"]);
+      const q = bySym["KES=X"] || bySym["USDKES=X"];
+      const px = q?.regularMarketPrice;
+      if (px && Number.isFinite(px) && px > 50 && px < 300) {
+        FX_KES_PER_USD = px;
+        window.SmartAlgosIPOResearch.FX_KES_PER_USD = px;
+      }
+    } catch (_) { /* keep default */ }
   }
 
   async function tryLive() {
     const status = document.getElementById("liveStatus");
     status.className = "live-pill";
-    status.innerHTML = `<span class="dot"></span> Fetching…`;
-    toast("Trying Yahoo Finance via CORS proxy…");
-    const us = equities.filter((e) => e.market === "US");
-    let ok = 0;
-    const updated = [...equities];
-    for (const row of us) {
-      try {
-        const q = await fetchYahooQuote(row.ticker);
-        const idx = updated.findIndex((x) => x.ticker === row.ticker);
-        if (idx >= 0) {
-          updated[idx] = applyYahoo(updated[idx], q);
-          ok += 1;
-        }
-      } catch (_) {
-        /* keep seed */
-      }
+    status.innerHTML = `<span class="dot"></span> Fetching live…`;
+    toast("Loading Yahoo Finance quotes (Kenya + Global)…");
+    const btn = document.getElementById("btnLive");
+    btn.disabled = true;
+
+    await refreshFx();
+
+    const symbols = equities.map((e) => e.ticker);
+    let bySym = {};
+    try {
+      bySym = await fetchYahooQuotesBatch(symbols);
+    } catch (_) {
+      bySym = {};
     }
+
+    let ok = 0;
+    const updated = [];
+    for (const row of equities) {
+      let next = { ...row };
+      const q = bySym[row.ticker];
+      let summary = null;
+      // Enrich when quote missing multiples (common on .NR)
+      if (q && (q.trailingPE == null || q.priceToBook == null)) {
+        try { summary = await fetchYahooSummary(row.ticker); } catch (_) { /* optional */ }
+      } else if (!q) {
+        try {
+          summary = await fetchYahooSummary(row.ticker);
+        } catch (_) { /* optional */ }
+      }
+      if (q || summary) {
+        next = applyYahoo(row, q, summary);
+        if (next.live) ok += 1;
+      }
+      updated.push(next);
+    }
+
     equities = updated;
     liveMode = ok > 0;
+    btn.disabled = false;
     if (liveMode) {
       status.className = "live-pill";
-      status.innerHTML = `<span class="dot"></span> Live ${ok}/${us.length} US quotes`;
-      toast(`Updated ${ok} US names from Yahoo.`);
+      status.innerHTML = `<span class="dot"></span> Live ${ok}/${equities.length} · FX ${FX_KES_PER_USD.toFixed(1)}`;
+      toast(`Live data on ${ok} names · KES/${"$"} ${FX_KES_PER_USD.toFixed(1)}`);
     } else {
       status.className = "live-pill demo";
-      status.innerHTML = `<span class="dot"></span> Demo data (live blocked)`;
-      toast("Live quotes blocked — demo data still usable. Port with a backend proxy.");
+      status.innerHTML = `<span class="dot"></span> Offline stubs (Yahoo blocked)`;
+      toast("Live feed blocked by network/CORS — stubs shown. Retry or use a backend proxy.");
     }
     runScreen();
   }
@@ -1076,9 +1201,9 @@
       notes: "Manually added — run live fetch or edit seed values.",
     });
     document.getElementById("customTicker").value = "";
-    toast("Added " + raw);
+    toast("Added " + raw + " — fetching live…");
     runScreen();
-    if (market === "US") tryLive();
+    tryLive();
   }
 
   // Tabs
@@ -1089,6 +1214,19 @@
     document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
     btn.classList.add("active");
     document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+
+  document.getElementById("countryFilter").addEventListener("click", (e) => {
+    const btn = e.target.closest(".country-btn");
+    if (!btn) return;
+    countryFilter = btn.dataset.country;
+    document.querySelectorAll(".country-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    runScreen();
+  });
+
+  document.getElementById("focus").addEventListener("change", runScreen);
+  ["maxPrice", "maxPe", "maxPb", "minYield", "minScore"].forEach((id) => {
+    document.getElementById(id).addEventListener("change", runScreen);
   });
 
   document.getElementById("btnScan").addEventListener("click", runScreen);
@@ -1131,8 +1269,9 @@ console.table(hits);`;
 
   // Public module for other projects embedding this file
   window.SmartAlgosIPOResearch = {
-    version: "1.0.0",
-    FX_KES_PER_USD,
+    version: "1.2.0",
+    get FX_KES_PER_USD() { return FX_KES_PER_USD; },
+    set FX_KES_PER_USD(v) { FX_KES_PER_USD = v; },
     getEquities: () => equities.map((e) => ({ ...e })),
     IPO_PIPELINE,
     CHECKLIST,
@@ -1145,6 +1284,7 @@ console.table(hits);`;
     sentimentScore,
     buildExportPayload: () => buildExportPayload(lastFiltered),
     runScreen,
+    tryLive,
   };
 
   renderIpo();
@@ -1152,6 +1292,8 @@ console.table(hits);`;
   renderFeasibility();
   renderTrialPlan();
   runScreen();
+  // Auto-load real Yahoo quotes for Kenya + Global
+  tryLive();
 })();
   </script>
 </body>

@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SmartAlgos IPO & undervalued equity research desk — $0–20 screen, PE/PB, sentiment, fundamentals, Kenya NSE + global pipeline." />
+  <title>SmartAlgos · IPO & Undervalued Research Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0e1a14;
+      --ink-soft: #1a2e24;
+      --paper: #e8f0ea;
+      --fog: #c5d5c9;
+      --leaf: #1f6b45;
+      --leaf-bright: #2d9a62;
+      --amber: #c47a1a;
+      --coral: #b8432f;
+      --steel: #3d5a6c;
+      --line: rgba(14, 26, 20, 0.12);
+      --glow: rgba(45, 154, 98, 0.18);
+      --shadow: 0 18px 50px rgba(14, 26, 20, 0.12);
+      --radius: 14px;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+      --sans: "DM Sans", system-ui, sans-serif;
+      --display: "Instrument Serif", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(45, 154, 98, 0.22), transparent 55%),
+        radial-gradient(900px 500px at 95% 5%, rgba(61, 90, 108, 0.18), transparent 50%),
+        linear-gradient(165deg, #dfeae3 0%, #f3f7f4 42%, #e4ece7 100%);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .wrap { width: min(1180px, calc(100% - 2rem)); margin: 0 auto; padding: 2rem 0 4rem; }
+
+    header.hero {
+      display: grid;
+      gap: 1.25rem;
+      padding: 1.75rem 0 2rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.75rem;
+      animation: rise 0.7s ease both;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .brand {
+      font-family: var(--display);
+      font-size: clamp(2.4rem, 5vw, 3.6rem);
+      letter-spacing: -0.02em;
+      line-height: 0.95;
+      color: var(--ink);
+    }
+    .brand em { font-style: italic; color: var(--leaf); }
+    .lede {
+      max-width: 46rem;
+      font-size: 1.05rem;
+      color: var(--ink-soft);
+      opacity: 0.88;
+    }
+    .meta-row {
+      display: flex; flex-wrap: wrap; gap: 0.6rem 1rem;
+      align-items: center; font-size: 0.82rem; color: var(--steel);
+    }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.28rem 0.7rem; border-radius: 999px;
+      background: rgba(31, 107, 69, 0.12); color: var(--leaf);
+      font-weight: 600; letter-spacing: 0.02em;
+    }
+    .live-pill .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--leaf-bright);
+      animation: pulse-dot 1.6s ease infinite;
+    }
+    .live-pill.demo { background: rgba(196, 122, 26, 0.15); color: var(--amber); }
+    .live-pill.demo .dot { background: var(--amber); animation: none; }
+
+    .grid-controls {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      animation: rise 0.7s 0.08s ease both;
+    }
+    @media (max-width: 860px) {
+      .grid-controls { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.2rem;
+      box-shadow: var(--shadow);
+    }
+    .panel h2 {
+      font-family: var(--display);
+      font-size: 1.45rem;
+      font-weight: 400;
+      margin-bottom: 0.75rem;
+    }
+    .panel p.hint { font-size: 0.86rem; color: var(--steel); margin-bottom: 0.9rem; }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+    @media (max-width: 640px) { .filters { grid-template-columns: 1fr 1fr; } }
+    label.field { display: grid; gap: 0.28rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--steel); }
+    input, select, textarea, button {
+      font: inherit; color: var(--ink);
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.85);
+      border-radius: 10px;
+      padding: 0.55rem 0.7rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--leaf-bright);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.95rem; }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      padding: 0.55rem 1rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--ink); color: #f4faf6;
+      box-shadow: 0 8px 20px rgba(14,26,20,0.22);
+    }
+    .btn-primary:hover { background: var(--leaf); }
+    .btn-ghost {
+      background: transparent; border: 1px solid var(--line); color: var(--ink-soft);
+    }
+    .btn-ghost:hover { background: rgba(31,107,69,0.08); border-color: var(--leaf); }
+    .btn-amber { background: var(--amber); color: #fff; }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.65rem;
+    }
+    @media (max-width: 640px) { .stats { grid-template-columns: 1fr 1fr; } }
+    .stat {
+      padding: 0.75rem 0.85rem;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.7), rgba(232,240,234,0.9));
+      border: 1px solid var(--line);
+    }
+    .stat .k { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--steel); font-weight: 600; }
+    .stat .v { font-family: var(--mono); font-size: 1.35rem; margin-top: 0.2rem; font-weight: 500; }
+    .stat .v.good { color: var(--leaf); }
+    .stat .v.warn { color: var(--amber); }
+    .stat .v.bad { color: var(--coral); }
+
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 0.4rem;
+      margin: 1.5rem 0 1rem;
+      animation: rise 0.7s 0.12s ease both;
+    }
+    .tab {
+      padding: 0.45rem 0.9rem; border-radius: 999px;
+      border: 1px solid var(--line); background: rgba(255,255,255,0.45);
+      font-size: 0.86rem; font-weight: 600; color: var(--ink-soft);
+    }
+    .tab.active { background: var(--ink); color: #f4faf6; border-color: var(--ink); }
+
+    .section { display: none; animation: rise 0.45s ease both; }
+    .section.active { display: block; }
+
+    table {
+      width: 100%; border-collapse: collapse; font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left; padding: 0.7rem 0.55rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--steel); font-weight: 700; position: sticky; top: 0;
+      background: rgba(243,247,244,0.95); backdrop-filter: blur(6px);
+    }
+    tr:hover td { background: rgba(45,154,98,0.05); }
+    .ticker { font-family: var(--mono); font-weight: 500; }
+    .name { color: var(--steel); font-size: 0.8rem; display: block; }
+    .badge {
+      display: inline-block; padding: 0.15rem 0.45rem; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+    }
+    .badge.uv { background: rgba(31,107,69,0.15); color: var(--leaf); }
+    .badge.fair { background: rgba(61,90,108,0.12); color: var(--steel); }
+    .badge.ov { background: rgba(184,67,47,0.12); color: var(--coral); }
+    .badge.ipo { background: rgba(196,122,26,0.18); color: var(--amber); }
+    .badge.ke { background: rgba(31,107,69,0.12); color: var(--leaf); }
+    .badge.us { background: rgba(61,90,108,0.14); color: var(--steel); }
+    .score-bar {
+      height: 6px; border-radius: 99px; background: rgba(14,26,20,0.08);
+      overflow: hidden; margin-top: 0.25rem; min-width: 70px;
+    }
+    .score-bar > span {
+      display: block; height: 100%; border-radius: inherit;
+      background: linear-gradient(90deg, var(--leaf), var(--leaf-bright));
+    }
+
+    .table-scroll {
+      overflow: auto; max-height: 520px;
+      border-radius: 12px; border: 1px solid var(--line);
+      background: rgba(255,255,255,0.55);
+    }
+
+    .ipo-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.9rem;
+    }
+    .ipo-card {
+      border: 1px solid var(--line); border-radius: 14px;
+      padding: 1rem 1.05rem;
+      background:
+        linear-gradient(160deg, rgba(255,255,255,0.8), rgba(232,240,234,0.55));
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .ipo-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .ipo-card h3 { font-size: 1.05rem; margin: 0.35rem 0 0.25rem; }
+    .ipo-card .meta { font-family: var(--mono); font-size: 0.75rem; color: var(--steel); }
+    .ipo-card ul { margin: 0.55rem 0 0; padding-left: 1.1rem; font-size: 0.84rem; color: var(--ink-soft); }
+    .ipo-card a { color: var(--leaf); }
+
+    .feasibility {
+      display: grid; gap: 0.75rem;
+    }
+    .feas-row {
+      display: grid; grid-template-columns: 140px 1fr;
+      gap: 0.75rem; align-items: start;
+      padding: 0.85rem 1rem; border-radius: 12px;
+      border: 1px solid var(--line); background: rgba(255,255,255,0.55);
+    }
+    @media (max-width: 560px) { .feas-row { grid-template-columns: 1fr; } }
+    .feas-status {
+      font-family: var(--mono); font-size: 0.78rem; font-weight: 600;
+      padding: 0.25rem 0.5rem; border-radius: 6px; text-align: center;
+      align-self: start;
+    }
+    .ok { background: rgba(31,107,69,0.15); color: var(--leaf); }
+    .partial { background: rgba(196,122,26,0.18); color: var(--amber); }
+    .blocked { background: rgba(184,67,47,0.12); color: var(--coral); }
+
+    .checklist {
+      display: grid; gap: 0.55rem; margin-top: 0.5rem;
+    }
+    .check {
+      display: grid; grid-template-columns: auto 1fr; gap: 0.65rem;
+      padding: 0.7rem 0.85rem; border-radius: 10px;
+      border: 1px solid var(--line); background: rgba(255,255,255,0.5);
+      font-size: 0.9rem;
+    }
+    .check code { font-family: var(--mono); font-size: 0.8rem; background: rgba(14,26,20,0.06); padding: 0.05rem 0.3rem; border-radius: 4px; }
+
+    .export-box textarea {
+      min-height: 180px; font-family: var(--mono); font-size: 0.75rem;
+      resize: vertical;
+    }
+
+    footer.note {
+      margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line);
+      font-size: 0.78rem; color: var(--steel);
+    }
+    .toast {
+      position: fixed; bottom: 1.2rem; right: 1.2rem;
+      background: var(--ink); color: #f4faf6;
+      padding: 0.7rem 1rem; border-radius: 10px;
+      font-size: 0.85rem; opacity: 0; pointer-events: none;
+      transform: translateY(8px); transition: 0.25s ease;
+      z-index: 50; max-width: min(360px, calc(100% - 2rem));
+    }
+    .toast.show { opacity: 1; transform: none; }
+
+    .add-row { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; margin-top: 0.75rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="brand">Smart<em>Algos</em></div>
+      <p class="lede">
+        Single-file research desk for IPO pipelines and undervalued equities —
+        price band <strong>$0–20</strong>, PE / PB / yield screens, fundamental + sentiment scores,
+        Kenya NSE &amp; global tracks. Portable JSON export for other projects.
+      </p>
+      <div class="meta-row">
+        <span id="liveStatus" class="live-pill demo"><span class="dot"></span> Demo data</span>
+        <span>KES 50k trial · Track A NSE · Track B global</span>
+        <span id="asOf">—</span>
+      </div>
+    </header>
+
+    <div class="grid-controls">
+      <section class="panel">
+        <h2>Screen filters</h2>
+        <p class="hint">Default thesis: liquid-enough names priced $0–20 (or KES equivalent under ~2,600) with room for mean-reversion or IPO discovery.</p>
+        <div class="filters">
+          <label class="field">Max price (USD)
+            <input id="maxPrice" type="number" value="20" min="0" step="0.5" />
+          </label>
+          <label class="field">Max trailing PE
+            <input id="maxPe" type="number" value="15" min="0" step="0.5" />
+          </label>
+          <label class="field">Max PB
+            <input id="maxPb" type="number" value="1.2" min="0" step="0.1" />
+          </label>
+          <label class="field">Min div yield %
+            <input id="minYield" type="number" value="0" min="0" step="0.5" />
+          </label>
+          <label class="field">Min potential score
+            <input id="minScore" type="number" value="45" min="0" max="100" step="5" />
+          </label>
+          <label class="field">Market
+            <select id="market">
+              <option value="all">All</option>
+              <option value="KE">Kenya NSE</option>
+              <option value="US">US / Global</option>
+              <option value="IPO">IPO / Pipeline only</option>
+            </select>
+          </label>
+        </div>
+        <div class="add-row">
+          <input id="customTicker" placeholder="Add ticker (e.g. SOFI, EQTY.NR, F)" />
+          <button class="btn-ghost" id="btnAdd" type="button">Add</button>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" id="btnScan" type="button">Run screen</button>
+          <button class="btn-ghost" id="btnLive" type="button">Try live Yahoo quotes</button>
+          <button class="btn-amber" id="btnExport" type="button">Export JSON</button>
+          <button class="btn-ghost" id="btnCopy" type="button">Copy module</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Desk snapshot</h2>
+        <div class="stats" id="stats">
+          <div class="stat"><div class="k">In band</div><div class="v" id="sInBand">0</div></div>
+          <div class="stat"><div class="k">Undervalued</div><div class="v good" id="sUv">0</div></div>
+          <div class="stat"><div class="k">IPO watch</div><div class="v warn" id="sIpo">0</div></div>
+          <div class="stat"><div class="k">Avg score</div><div class="v" id="sAvg">—</div></div>
+        </div>
+        <p class="hint" style="margin-top:1rem;margin-bottom:0">
+          Kenya value screen (local): PE &lt; 8× · PB &lt; 0.8× · yield &gt; 8%. Global small-cap: relative PE/EV vs peers + post-IPO lock-up calendar.
+        </p>
+      </section>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="screen" type="button">Equity screen</button>
+      <button class="tab" data-tab="ipo" type="button">IPO pipeline</button>
+      <button class="tab" data-tab="checklist" type="button">Quant checklist</button>
+      <button class="tab" data-tab="feasibility" type="button">Is this possible?</button>
+      <button class="tab" data-tab="export" type="button">Export / reuse</button>
+    </nav>
+
+    <section class="section active panel" id="tab-screen">
+      <h2>Filtered names</h2>
+      <p class="hint">Sorted by potential score. Click headers conceptually: undervalued = PE/PB/yield vs thresholds; projection = simple EPS-growth fair value; sentiment/fundamentals are composite 0–100.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticker</th>
+              <th>Price</th>
+              <th>PE</th>
+              <th>PB</th>
+              <th>Yield</th>
+              <th>Valuation</th>
+              <th>Projection</th>
+              <th>Sentiment</th>
+              <th>Fundamentals</th>
+              <th>Potential</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section panel" id="tab-ipo">
+      <h2>IPO &amp; listing pipeline</h2>
+      <p class="hint">Seeded from CMA / NSE / Renaissance-style calendars. Update dates as press releases drop. Links open official trackers.</p>
+      <div class="ipo-grid" id="ipoGrid"></div>
+      <p class="hint" style="margin-top:1rem">
+        Trackers:
+        <a href="https://www.cma.or.ke/?option=com_content&view=article&id=172" target="_blank" rel="noopener">CMA press</a> ·
+        <a href="https://www.nse.co.ke/" target="_blank" rel="noopener">NSE news</a> ·
+        <a href="https://tafitifinance.co.ke/calendar/ipo" target="_blank" rel="noopener">Tafiti IPO calendar</a> ·
+        <a href="https://www.renaissancecapital.com/IPO-Center" target="_blank" rel="noopener">Renaissance IPO Center</a>
+      </p>
+    </section>
+
+    <section class="section panel" id="tab-checklist">
+      <h2>Quantitative screening checklist</h2>
+      <div class="checklist" id="checklist"></div>
+    </section>
+
+    <section class="section panel" id="tab-feasibility">
+      <h2>Feasibility for SmartAlgos Ltd</h2>
+      <p class="hint">Honest map of what this single file can do now vs what you need when you port it into loverble / a broker stack.</p>
+      <div class="feasibility" id="feasibility"></div>
+    </section>
+
+    <section class="section panel" id="tab-export">
+      <h2>Export for another project</h2>
+      <p class="hint">
+        Drop this HTML anywhere, or import <code style="font-family:var(--mono)">window.SmartAlgosIPOResearch</code>
+        after loading the file. JSON below is the filtered screen + IPO pipeline — paste into your other app, Notion, or a Python notebook.
+      </p>
+      <div class="export-box">
+        <textarea id="exportOut" readonly spellcheck="false"></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn-primary" id="btnDownload" type="button">Download .json</button>
+        <button class="btn-ghost" id="btnCopyJson" type="button">Copy JSON</button>
+      </div>
+      <div class="checklist" style="margin-top:1.2rem">
+        <div class="check">
+          <span class="badge ke">Reuse</span>
+          <div>
+            <strong>Embed scoring only</strong> — call
+            <code>SmartAlgosIPOResearch.scoreName(row)</code> and
+            <code>SmartAlgosIPOResearch.screen(rows, filters)</code>
+            from a React route or Python via exported JSON.
+          </div>
+        </div>
+        <div class="check">
+          <span class="badge us">API</span>
+          <div>
+            For production, replace Yahoo scrape with Finnhub / Polygon / your broker API.
+            Kenya fundamentals often need African Financials, Tafiti, or broker research packs — Yahoo <code>.NR</code> coverage is uneven.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="note">
+      Research prototype for SmartAlgos Ltd — not investment advice. Verify all figures against primary filings (CMA IM, 10-K/20-F, NSE announcements) before committing capital. Currency: USD prices for US names; NSE prices shown in KES with USD approx at configurable FX.
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+(function () {
+  "use strict";
+
+  const FX_KES_PER_USD = 129; // approximate; edit when porting
+
+  /** Seeded research universe — replace / extend freely */
+  const SEED_EQUITIES = [
+    // Kenya NSE (prices in KES)
+    { ticker: "EQTY.NR", name: "Equity Group", market: "KE", currency: "KES", price: 52.5, pe: 4.8, pb: 0.72, divYield: 9.2, epsGrowth: 0.12, revenueGrowth: 0.14, debtToEquity: 0.9, sentimentHint: 62, ipoAgeDays: null, sector: "Banks", notes: "Classic NSE value: low PE/PB, high yield." },
+    { ticker: "KCB.NR", name: "KCB Group", market: "KE", currency: "KES", price: 42.0, pe: 3.9, pb: 0.55, divYield: 10.5, epsGrowth: 0.08, revenueGrowth: 0.1, debtToEquity: 1.1, sentimentHint: 58, ipoAgeDays: null, sector: "Banks", notes: "Deep value bank; watch NPL cycle." },
+    { ticker: "SCOM.NR", name: "Safaricom", market: "KE", currency: "KES", price: 18.2, pe: 11.5, pb: 2.4, divYield: 5.8, epsGrowth: 0.06, revenueGrowth: 0.07, debtToEquity: 0.6, sentimentHint: 70, ipoAgeDays: null, sector: "Telecom", notes: "Quality compounder; rarely 'cheap' on PB." },
+    { ticker: "BAT.NR", name: "BAT Kenya", market: "KE", currency: "KES", price: 380, pe: 7.2, pb: 1.9, divYield: 11.0, epsGrowth: 0.04, revenueGrowth: 0.03, debtToEquity: 0.4, sentimentHint: 48, ipoAgeDays: null, sector: "Consumer", notes: "High yield; ESG / regulatory overhang." },
+    { ticker: "COOP.NR", name: "Co-op Bank", market: "KE", currency: "KES", price: 14.5, pe: 4.1, pb: 0.68, divYield: 9.8, epsGrowth: 0.1, revenueGrowth: 0.11, debtToEquity: 0.85, sentimentHint: 60, ipoAgeDays: null, sector: "Banks", notes: "In $0–20 USD band (~$0.11); local value screen hit." },
+    { ticker: "ABSA.NR", name: "Absa Kenya", market: "KE", currency: "KES", price: 15.8, pe: 5.0, pb: 0.75, divYield: 8.4, epsGrowth: 0.09, revenueGrowth: 0.08, debtToEquity: 1.0, sentimentHint: 55, ipoAgeDays: null, sector: "Banks", notes: "PB under 0.8; yield screen candidate." },
+    { ticker: "KQ.NR", name: "Kenya Airways", market: "KE", currency: "KES", price: 4.2, pe: null, pb: null, divYield: 0, epsGrowth: 0.2, revenueGrowth: 0.15, debtToEquity: 4.5, sentimentHint: 42, ipoAgeDays: null, sector: "Airlines", notes: "Speculative; debt & restructuring dominate." },
+
+    // US / global sub-$20 style names (illustrative — refresh with live)
+    { ticker: "F", name: "Ford", market: "US", currency: "USD", price: 10.8, pe: 12.2, pb: 1.05, divYield: 5.1, epsGrowth: 0.05, revenueGrowth: 0.03, debtToEquity: 2.2, sentimentHint: 52, ipoAgeDays: null, sector: "Auto", notes: "Cyclical value; EV transition risk." },
+    { ticker: "SOFI", name: "SoFi", market: "US", currency: "USD", price: 14.2, pe: 38, pb: 2.1, divYield: 0, epsGrowth: 0.35, revenueGrowth: 0.28, debtToEquity: 0.3, sentimentHint: 68, ipoAgeDays: 1200, sector: "Fintech", notes: "Growth > value; not undervalued on PE." },
+    { ticker: "PLUG", name: "Plug Power", market: "US", currency: "USD", price: 2.4, pe: null, pb: 0.9, divYield: 0, epsGrowth: -0.2, revenueGrowth: 0.1, debtToEquity: 0.7, sentimentHint: 35, ipoAgeDays: null, sector: "Clean tech", notes: "Cash-burn / high PS archetype — short-study candidate." },
+    { ticker: "SNAP", name: "Snap", market: "US", currency: "USD", price: 11.5, pe: null, pb: 5.5, divYield: 0, epsGrowth: 0.15, revenueGrowth: 0.12, debtToEquity: 1.8, sentimentHint: 45, ipoAgeDays: null, sector: "Internet", notes: "Post-growth reset; valuation on sales not PE." },
+    { ticker: "NU", name: "Nu Holdings", market: "US", currency: "USD", price: 12.8, pe: 22, pb: 4.8, divYield: 0, epsGrowth: 0.4, revenueGrowth: 0.45, debtToEquity: 0.5, sentimentHint: 72, ipoAgeDays: 900, sector: "Fintech EM", notes: "EM fintech growth; premium multiples." },
+    { ticker: "BABA", name: "Alibaba", market: "US", currency: "USD", price: 88, pe: 11, pb: 1.4, divYield: 1.2, epsGrowth: 0.08, revenueGrowth: 0.06, debtToEquity: 0.25, sentimentHint: 55, ipoAgeDays: null, sector: "Internet CN", notes: "Outside $0–20; kept for relative-value context." },
+    { ticker: "GRAB", name: "Grab", market: "US", currency: "USD", price: 4.9, pe: 55, pb: 2.0, divYield: 0, epsGrowth: 0.5, revenueGrowth: 0.2, debtToEquity: 0.2, sentimentHint: 60, ipoAgeDays: 1100, sector: "Superapp", notes: "Sub-$20 EM IPO legacy; improving path to profit." },
+    { ticker: "PATH", name: "UiPath", market: "US", currency: "USD", price: 13.1, pe: null, pb: 4.2, divYield: 0, epsGrowth: 0.18, revenueGrowth: 0.1, debtToEquity: 0.1, sentimentHint: 50, ipoAgeDays: 1400, sector: "Software", notes: "Post-IPO cooldown; high PS history." },
+    { ticker: "AMC", name: "AMC Ent.", market: "US", currency: "USD", price: 3.8, pe: null, pb: null, divYield: 0, epsGrowth: -0.1, revenueGrowth: -0.05, debtToEquity: 8, sentimentHint: 40, ipoAgeDays: null, sector: "Media", notes: "Sentiment-driven; weak fundamentals." },
+  ];
+
+  const IPO_PIPELINE = [
+    {
+      id: "quickmart-2026",
+      name: "Quick Mart PLC",
+      market: "KE",
+      venue: "NSE MIMS",
+      status: "Offer / listing window",
+      priceHint: "KES 7.50 offer",
+      stage: "IPO",
+      catalysts: ["Retail close / listing day", "Cornerstone IFC", "Forward PE ~13× on IM"],
+      links: [
+        { label: "NSE", href: "https://www.nse.co.ke/" },
+        { label: "CMA", href: "https://www.cma.or.ke/?option=com_content&view=article&id=172" },
+      ],
+      undervaluedNote: "Independent FVs cited below offer equity value — price discovery risk at open.",
+    },
+    {
+      id: "kpc-2026",
+      name: "Kenya Pipeline Company (KPC)",
+      market: "KE",
+      venue: "NSE (expected)",
+      status: "Watch — 2026 pipeline",
+      priceHint: "TBD",
+      stage: "Pipeline",
+      catalysts: ["CMA approval", "IM release", "SME vs Main Board decision"],
+      links: [
+        { label: "CMA press", href: "https://www.cma.or.ke/?option=com_content&view=article&id=172" },
+        { label: "Tafiti calendar", href: "https://tafitifinance.co.ke/calendar/ipo" },
+      ],
+      undervaluedNote: "Infrastructure cash-flow story; screen when PE/PB disclosed in IM.",
+    },
+    {
+      id: "africa-eats-gdr",
+      name: "Africa Eats Ltd",
+      market: "KE",
+      venue: "NSE GDR / cross-list",
+      status: "Cross-listing / GDR watch",
+      priceHint: "Monitor announcement",
+      stage: "Cross-list",
+      catalysts: ["GDR approval", "liquidity on NSE"],
+      links: [{ label: "NSE", href: "https://www.nse.co.ke/" }],
+      undervaluedNote: "Cross-lists can misprice vs home venue — arb / discovery angle.",
+    },
+    {
+      id: "dangote-gdr",
+      name: "Dangote Petroleum Refinery GDRs",
+      market: "KE",
+      venue: "NSE GDR",
+      status: "Approvals watch",
+      priceHint: "TBD",
+      stage: "GDR",
+      catalysts: ["CMA/NSE GDR approvals", "lock-up terms"],
+      links: [{ label: "CMA", href: "https://www.cma.or.ke/?option=com_content&view=article&id=172" }],
+      undervaluedNote: "Large-cap GDR; not a $0–20 small IPO but pipeline-relevant.",
+    },
+    {
+      id: "nse-sme",
+      name: "NSE SME Market Segment",
+      market: "KE",
+      venue: "NSE SME",
+      status: "Ongoing segment scan",
+      priceHint: "Often low absolute price",
+      stage: "SME",
+      catalysts: ["New SME listings", "growth vs governance quality"],
+      links: [{ label: "NSE", href: "https://www.nse.co.ke/" }],
+      undervaluedNote: "Priority hunt for SmartAlgos Track A — small tickets fit KES 5–8k tickets.",
+    },
+    {
+      id: "us-small-ipo",
+      name: "US small-cap IPO basket ($50–500M mcap)",
+      market: "US",
+      venue: "Nasdaq / NYSE",
+      status: "Calendar scan",
+      priceHint: "Filter post-list price ≤ $20",
+      stage: "IPO",
+      catalysts: ["90–180 day lock-up expiry", "first earnings", "float tightness"],
+      links: [
+        { label: "Renaissance", href: "https://www.renaissancecapital.com/IPO-Center" },
+        { label: "Stock Analysis", href: "https://stockanalysis.com/ipo-calendar/" },
+      ],
+      undervaluedNote: "Long low EV/EBITDA peers; short cash-burn high PS post-IPOs (via inverse ETF if under $2k Reg-T).",
+    },
+  ];
+
+  const CHECKLIST = [
+    { title: "Absolute price band", body: "USD price ≤ 20 (or KES price / FX ≤ 20). Fits retail ticket sizing on KES 5–8k positions." },
+    { title: "Kenya value triad", body: "Trailing PE < 8× AND PB < 0.8× AND dividend yield > 8% → flag <code>kenya_deep_value</code>." },
+    { title: "Global relative value", body: "PE or EV/EBITDA ≤ 70% of sector median → long candidate. Price/Sales > 8× with negative FCF → post-IPO short study." },
+    { title: "Projection sanity", body: "Fair value ≈ EPS₁ × peer PE. Upside % = (FV − price) / price. Discard if growth assumptions > 40% without disclosed backlog." },
+    { title: "Fundamentals score", body: "Revenue growth, EPS growth, leverage (D/E), profitability (PE not null). Penalize missing PE + high D/E." },
+    { title: "Sentiment score", body: "News tone / social / broker notes (0–100). In this file: seeded hint ± live stub. Production: NewsAPI, Finnhub news, or X search." },
+    { title: "IPO catalysts", body: "IM publish, CMA approval, listing day, lock-up expiry (+90–180d), first print vs offer." },
+    { title: "Trial risk budget", body: "Track A: KES 5–8k / name. Track B: 1–2% max risk; prefer inverse ETF shorts until equity ≥ $2,000 Reg-T." },
+  ];
+
+  const FEASIBILITY = [
+    { status: "ok", label: "POSSIBLE", text: "Screening logic (PE, PB, yield, composite scores, $0–20 filter, JSON export) works fully offline in this single file — ready to port." },
+    { status: "partial", label: "PARTIAL", text: "Live US quotes via Yahoo often work through a CORS proxy from the browser; reliability varies. Prefer a tiny Node/Python proxy in production." },
+    { status: "partial", label: "PARTIAL", text: "NSE fundamentals: Yahoo .NR symbols exist but PE/PB/yield are frequently incomplete. Tafiti / African Financials / broker APIs needed for Kenya Track A truth." },
+    { status: "partial", label: "PARTIAL", text: "IPO pipeline: no free unified CMA API. Scrape/monitor CMA press + NSE news + Tafiti calendar, or manual weekly update (this file’s IPO cards)." },
+    { status: "blocked", label: "NEEDS KEY", text: "True sentiment (news NLP) and institutional ownership need Finnhub/Polygon/Benzinga keys or your own scrape pipeline." },
+    { status: "ok", label: "POSSIBLE", text: "KES 50k dual-track trial structure is operationally feasible: CDSC broker (KES 25k) + IBKR/Alpaca cash (≈$194) with inverse ETFs instead of hard-to-borrow shorts." },
+    { status: "blocked", label: "CONSTRAINT", text: "US Reg-T $2,000 minimum for stock shorting — do not plan naked shorts on the $194 sleeve." },
+  ];
+
+  let equities = SEED_EQUITIES.map((r) => ({ ...r }));
+  let liveMode = false;
+  let lastFiltered = [];
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2800);
+  }
+
+  function usdPrice(row) {
+    if (row.currency === "USD") return row.price;
+    return row.price / FX_KES_PER_USD;
+  }
+
+  function valuationFlag(row, filters) {
+    const pe = row.pe;
+    const pb = row.pb;
+    const y = row.divYield || 0;
+    if (row.market === "KE" && pe != null && pe < 8 && pb != null && pb < 0.8 && y > 8) {
+      return { label: "Undervalued", cls: "uv", reason: "Kenya deep-value triad" };
+    }
+    const peOk = pe != null && pe > 0 && pe <= filters.maxPe;
+    const pbOk = pb != null && pb > 0 && pb <= filters.maxPb;
+    const yOk = y >= filters.minYield;
+    if (pe == null && (row.epsGrowth || 0) < 0) return { label: "Stressed", cls: "ov", reason: "No PE + neg growth" };
+    if (peOk && (pbOk || yOk)) return { label: "Undervalued", cls: "uv", reason: "Screen hit" };
+    if (pe != null && pe > filters.maxPe * 1.8) return { label: "Rich", cls: "ov", reason: "Elevated PE" };
+    return { label: "Fair / watch", cls: "fair", reason: "Mixed" };
+  }
+
+  function projection(row) {
+    const eps = row.pe && row.price ? row.price / row.pe : null;
+    const growth = row.epsGrowth != null ? row.epsGrowth : 0.05;
+    const peerPe = row.market === "KE" ? 7 : 14;
+    if (!eps || eps <= 0) {
+      return { fair: null, upside: null, text: "n/a — no EPS" };
+    }
+    const nextEps = eps * (1 + growth);
+    const fair = nextEps * peerPe;
+    const px = row.price;
+    const upside = (fair - px) / px;
+    return {
+      fair,
+      upside,
+      text: `${upside >= 0 ? "+" : ""}${(upside * 100).toFixed(0)}% → ${row.currency} ${fair.toFixed(1)}`,
+    };
+  }
+
+  function fundamentalsScore(row) {
+    let s = 40;
+    if (row.pe != null && row.pe > 0 && row.pe < 20) s += 15;
+    if (row.pe != null && row.pe > 0 && row.pe < 10) s += 8;
+    if (row.pb != null && row.pb > 0 && row.pb < 1) s += 12;
+    if ((row.divYield || 0) >= 5) s += 8;
+    if ((row.divYield || 0) >= 8) s += 6;
+    if ((row.revenueGrowth || 0) > 0.08) s += 10;
+    if ((row.epsGrowth || 0) > 0.1) s += 10;
+    if ((row.debtToEquity || 0) > 2) s -= 12;
+    if ((row.debtToEquity || 0) > 4) s -= 15;
+    if (row.pe == null) s -= 8;
+    return clamp(Math.round(s), 0, 100);
+  }
+
+  function sentimentScore(row) {
+    let s = row.sentimentHint != null ? row.sentimentHint : 50;
+    if (row.ipoAgeDays != null && row.ipoAgeDays < 180) s -= 5;
+    if ((row.epsGrowth || 0) > 0.25) s += 5;
+    if ((row.debtToEquity || 0) > 5) s -= 10;
+    return clamp(Math.round(s), 0, 100);
+  }
+
+  function potentialScore(row, filters) {
+    const fund = fundamentalsScore(row);
+    const sent = sentimentScore(row);
+    const proj = projection(row);
+    const val = valuationFlag(row, filters);
+    let s = fund * 0.45 + sent * 0.25;
+    if (proj.upside != null) s += clamp(proj.upside * 40, -15, 25);
+    if (val.cls === "uv") s += 12;
+    if (val.cls === "ov") s -= 10;
+    if (usdPrice(row) <= filters.maxPrice) s += 5;
+    if (row.stage === "IPO" || row.ipoAgeDays != null && row.ipoAgeDays < 400) s += 3;
+    return {
+      score: clamp(Math.round(s), 0, 100),
+      fund,
+      sent,
+      proj,
+      val,
+    };
+  }
+
+  function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+
+  function getFilters() {
+    return {
+      maxPrice: num("maxPrice", 20),
+      maxPe: num("maxPe", 15),
+      maxPb: num("maxPb", 1.2),
+      minYield: num("minYield", 0),
+      minScore: num("minScore", 45),
+      market: document.getElementById("market").value,
+    };
+  }
+
+  function num(id, fallback) {
+    const v = parseFloat(document.getElementById(id).value);
+    return Number.isFinite(v) ? v : fallback;
+  }
+
+  function screen(rows, filters) {
+    return rows
+      .map((row) => {
+        const scored = potentialScore(row, filters);
+        return { ...row, ...scored, usd: usdPrice(row) };
+      })
+      .filter((row) => {
+        if (filters.market === "KE" && row.market !== "KE") return false;
+        if (filters.market === "US" && row.market !== "US") return false;
+        if (filters.market === "IPO") {
+          const isIpo = row.ipoAgeDays != null || (row.notes || "").toLowerCase().includes("ipo");
+          if (!isIpo && row.market === "US" && !(row.ipoAgeDays != null)) {
+            // keep only IPO-ish; for equity tab IPO filter focuses pipeline — still allow recent IPOs
+          }
+          if (row.ipoAgeDays == null && row.market === "KE") return false;
+          if (row.ipoAgeDays == null && row.market === "US") return false;
+        }
+        if (row.usd > filters.maxPrice) return false;
+        if (row.score < filters.minScore) return false;
+        return true;
+      })
+      .sort((a, b) => b.score - a.score);
+  }
+
+  function renderTable(rows) {
+    const tb = document.getElementById("tbody");
+    if (!rows.length) {
+      tb.innerHTML = `<tr><td colspan="10" style="padding:1.2rem;color:var(--steel)">No names match. Loosen min score / raise max PE / widen market.</td></tr>`;
+      return;
+    }
+    tb.innerHTML = rows.map((r) => {
+      const pe = r.pe == null ? "—" : r.pe.toFixed(1);
+      const pb = r.pb == null ? "—" : r.pb.toFixed(2);
+      const y = (r.divYield || 0).toFixed(1) + "%";
+      const px = `${r.currency} ${r.price.toFixed(2)} <span class="name">≈ $${r.usd.toFixed(2)}</span>`;
+      return `<tr>
+        <td><span class="ticker">${escapeHtml(r.ticker)}</span>
+          <span class="name">${escapeHtml(r.name)} · ${escapeHtml(r.sector || "")}</span>
+          <span class="badge ${r.market === "KE" ? "ke" : "us"}">${r.market}</span>
+        </td>
+        <td>${px}</td>
+        <td>${pe}</td>
+        <td>${pb}</td>
+        <td>${y}</td>
+        <td><span class="badge ${r.val.cls}">${r.val.label}</span><span class="name">${escapeHtml(r.val.reason)}</span></td>
+        <td>${escapeHtml(r.proj.text)}</td>
+        <td>${r.sent}<div class="score-bar"><span style="width:${r.sent}%"></span></div></td>
+        <td>${r.fund}<div class="score-bar"><span style="width:${r.fund}%"></span></div></td>
+        <td><strong>${r.score}</strong><div class="score-bar"><span style="width:${r.score}%"></span></div></td>
+      </tr>`;
+    }).join("");
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function updateStats(rows) {
+    document.getElementById("sInBand").textContent = String(rows.length);
+    document.getElementById("sUv").textContent = String(rows.filter((r) => r.val.cls === "uv").length);
+    document.getElementById("sIpo").textContent = String(IPO_PIPELINE.length);
+    const avg = rows.length ? Math.round(rows.reduce((a, r) => a + r.score, 0) / rows.length) : null;
+    document.getElementById("sAvg").textContent = avg == null ? "—" : String(avg);
+    document.getElementById("asOf").textContent = "As of " + new Date().toLocaleString();
+  }
+
+  function renderIpo() {
+    document.getElementById("ipoGrid").innerHTML = IPO_PIPELINE.map((p) => `
+      <article class="ipo-card">
+        <span class="badge ipo">${escapeHtml(p.stage)}</span>
+        <span class="badge ${p.market === "KE" ? "ke" : "us"}">${escapeHtml(p.market)}</span>
+        <h3>${escapeHtml(p.name)}</h3>
+        <div class="meta">${escapeHtml(p.venue)} · ${escapeHtml(p.status)} · ${escapeHtml(p.priceHint)}</div>
+        <ul>${p.catalysts.map((c) => `<li>${escapeHtml(c)}</li>`).join("")}</ul>
+        <p class="hint" style="margin:0.6rem 0 0">${escapeHtml(p.undervaluedNote)}</p>
+        <p class="hint" style="margin:0.4rem 0 0">${p.links.map((l) => `<a href="${l.href}" target="_blank" rel="noopener">${escapeHtml(l.label)}</a>`).join(" · ")}</p>
+      </article>
+    `).join("");
+  }
+
+  function renderChecklist() {
+    document.getElementById("checklist").innerHTML = CHECKLIST.map((c) => `
+      <div class="check"><span class="badge uv">RULE</span><div><strong>${escapeHtml(c.title)}</strong><br>${c.body}</div></div>
+    `).join("");
+  }
+
+  function renderFeasibility() {
+    document.getElementById("feasibility").innerHTML = FEASIBILITY.map((f) => `
+      <div class="feas-row">
+        <div class="feas-status ${f.status}">${escapeHtml(f.label)}</div>
+        <div>${escapeHtml(f.text)}</div>
+      </div>
+    `).join("");
+  }
+
+  function buildExportPayload(rows) {
+    return {
+      meta: {
+        product: "SmartAlgosIPOResearch",
+        version: "1.0.0",
+        generatedAt: new Date().toISOString(),
+        fxKesPerUsd: FX_KES_PER_USD,
+        liveMode,
+        filters: getFilters(),
+        goal: "Find $0–20 shares with undervaluation / IPO potential for KES 50k dual-track trial",
+      },
+      screen: rows.map((r) => ({
+        ticker: r.ticker,
+        name: r.name,
+        market: r.market,
+        currency: r.currency,
+        price: r.price,
+        priceUsd: r.usd,
+        pe: r.pe,
+        pb: r.pb,
+        divYield: r.divYield,
+        valuation: r.val.label,
+        projection: r.proj,
+        sentiment: r.sent,
+        fundamentals: r.fund,
+        potentialScore: r.score,
+        sector: r.sector,
+        notes: r.notes,
+      })),
+      ipoPipeline: IPO_PIPELINE,
+      checklist: CHECKLIST.map((c) => c.title),
+      trial: {
+        totalKes: 50000,
+        trackA_KenyaKes: 25000,
+        trackB_GlobalUsdApprox: 194,
+        positionSizingKenyaKes: [5000, 8000],
+        shortConstraint: "Reg-T $2000 — use inverse ETFs or paper shorts under that",
+      },
+    };
+  }
+
+  function refreshExport(rows) {
+    const payload = buildExportPayload(rows);
+    document.getElementById("exportOut").value = JSON.stringify(payload, null, 2);
+    return payload;
+  }
+
+  function runScreen() {
+    const filters = getFilters();
+    lastFiltered = screen(equities, filters);
+    renderTable(lastFiltered);
+    updateStats(lastFiltered);
+    refreshExport(lastFiltered);
+  }
+
+  async function fetchYahooQuote(symbol) {
+    const target = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(symbol)}`;
+    const proxies = [
+      (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+      (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+    ];
+    let lastErr;
+    for (const make of proxies) {
+      try {
+        const res = await fetch(make(target), { signal: AbortSignal.timeout(12000) });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const q = data?.quoteResponse?.result?.[0];
+        if (!q) throw new Error("No quote");
+        return q;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error("fetch failed");
+  }
+
+  function applyYahoo(row, q) {
+    const price = q.regularMarketPrice ?? row.price;
+    const pe = q.trailingPE ?? q.forwardPE ?? row.pe;
+    const pb = q.priceToBook ?? row.pb;
+    const divYield = q.trailingAnnualDividendYield != null
+      ? q.trailingAnnualDividendYield * 100
+      : (q.dividendYield != null ? q.dividendYield * 100 : row.divYield);
+    return {
+      ...row,
+      price: price ?? row.price,
+      pe: pe != null && Number.isFinite(pe) ? pe : row.pe,
+      pb: pb != null && Number.isFinite(pb) ? pb : row.pb,
+      divYield: divYield != null && Number.isFinite(divYield) ? divYield : row.divYield,
+      name: q.shortName || q.longName || row.name,
+      currency: q.currency === "KES" ? "KES" : (row.currency || "USD"),
+      live: true,
+    };
+  }
+
+  async function tryLive() {
+    const status = document.getElementById("liveStatus");
+    status.className = "live-pill";
+    status.innerHTML = `<span class="dot"></span> Fetching…`;
+    toast("Trying Yahoo Finance via CORS proxy…");
+    const us = equities.filter((e) => e.market === "US");
+    let ok = 0;
+    const updated = [...equities];
+    for (const row of us) {
+      try {
+        const q = await fetchYahooQuote(row.ticker);
+        const idx = updated.findIndex((x) => x.ticker === row.ticker);
+        if (idx >= 0) {
+          updated[idx] = applyYahoo(updated[idx], q);
+          ok += 1;
+        }
+      } catch (_) {
+        /* keep seed */
+      }
+    }
+    equities = updated;
+    liveMode = ok > 0;
+    if (liveMode) {
+      status.className = "live-pill";
+      status.innerHTML = `<span class="dot"></span> Live ${ok}/${us.length} US quotes`;
+      toast(`Updated ${ok} US names from Yahoo.`);
+    } else {
+      status.className = "live-pill demo";
+      status.innerHTML = `<span class="dot"></span> Demo data (live blocked)`;
+      toast("Live quotes blocked — demo data still usable. Port with a backend proxy.");
+    }
+    runScreen();
+  }
+
+  function addTicker() {
+    const raw = document.getElementById("customTicker").value.trim().toUpperCase();
+    if (!raw) return;
+    if (equities.some((e) => e.ticker === raw)) {
+      toast("Already on desk");
+      return;
+    }
+    const market = raw.endsWith(".NR") || raw.endsWith(".NAI") ? "KE" : "US";
+    equities.push({
+      ticker: raw,
+      name: raw,
+      market,
+      currency: market === "KE" ? "KES" : "USD",
+      price: market === "KE" ? 10 : 10,
+      pe: 10,
+      pb: 1,
+      divYield: 0,
+      epsGrowth: 0.05,
+      revenueGrowth: 0.05,
+      debtToEquity: 1,
+      sentimentHint: 50,
+      ipoAgeDays: null,
+      sector: "Custom",
+      notes: "Manually added — run live fetch or edit seed values.",
+    });
+    document.getElementById("customTicker").value = "";
+    toast("Added " + raw);
+    runScreen();
+    if (market === "US") tryLive();
+  }
+
+  // Tabs
+  document.getElementById("tabs").addEventListener("click", (e) => {
+    const btn = e.target.closest(".tab");
+    if (!btn) return;
+    document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+    document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+
+  document.getElementById("btnScan").addEventListener("click", runScreen);
+  document.getElementById("btnLive").addEventListener("click", () => tryLive());
+  document.getElementById("btnAdd").addEventListener("click", addTicker);
+  document.getElementById("customTicker").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") addTicker();
+  });
+
+  document.getElementById("btnExport").addEventListener("click", () => {
+    document.querySelector('.tab[data-tab="export"]').click();
+    refreshExport(lastFiltered);
+    toast("Export ready");
+  });
+
+  document.getElementById("btnCopyJson").addEventListener("click", async () => {
+    await navigator.clipboard.writeText(document.getElementById("exportOut").value);
+    toast("JSON copied");
+  });
+
+  document.getElementById("btnDownload").addEventListener("click", () => {
+    const blob = new Blob([document.getElementById("exportOut").value], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "smartalgos-ipo-screen-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById("btnCopy").addEventListener("click", async () => {
+    const snippet = `// Port into another project
+import data from './smartalgos-ipo-screen.json';
+// or after loading this HTML:
+// const { screen, scoreName, IPO_PIPELINE } = window.SmartAlgosIPOResearch;
+const hits = data.screen.filter(r => r.potentialScore >= 55 && r.priceUsd <= 20);
+console.table(hits);`;
+    await navigator.clipboard.writeText(snippet);
+    toast("Reuse snippet copied");
+  });
+
+  // Public module for other projects embedding this file
+  window.SmartAlgosIPOResearch = {
+    version: "1.0.0",
+    FX_KES_PER_USD,
+    getEquities: () => equities.map((e) => ({ ...e })),
+    IPO_PIPELINE,
+    CHECKLIST,
+    FEASIBILITY,
+    scoreName: (row, filters) => potentialScore(row, filters || getFilters()),
+    screen,
+    valuationFlag,
+    projection,
+    fundamentalsScore,
+    sentimentScore,
+    buildExportPayload: () => buildExportPayload(lastFiltered),
+    runScreen,
+  };
+
+  renderIpo();
+  renderChecklist();
+  renderFeasibility();
+  runScreen();
+})();
+  </script>
+</body>
+</html>
